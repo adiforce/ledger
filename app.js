@@ -1,5 +1,5 @@
 'use strict';
-const VERSION = '1.28.0';
+const VERSION = '1.29.0';
 
 /* ── 預設分類（跟轉換腳本同一套 ID，匯入時會對上）── */
 const DEFAULT_TREE = {
@@ -313,6 +313,16 @@ function renderAmount() {
   if (!S.expr) { el.innerHTML = '<span class="ph">0</span>'; return; }
   const v = evalExpr(S.expr);
   el.textContent = S.expr.includes('+') ? `${S.expr.replace(/\+/g, ' + ')} = ${money(v)}` : S.expr;
+  fitAmount();
+}
+// 金額太長時先縮字，縮到底還放不下就捲到最右邊（保證看得到最後輸入的數字和總和）
+function fitAmount() {
+  const el = $('#amount');
+  el.style.fontSize = '';
+  if (!el.clientWidth) return;
+  let fs = parseFloat(getComputedStyle(el).fontSize);
+  while (el.scrollWidth > el.clientWidth + 1 && fs > 20) { fs -= 2; el.style.fontSize = fs + 'px'; }
+  el.scrollLeft = el.scrollWidth;
 }
 function renderPicked() {
   if (!$('#picked')) return;
@@ -1929,7 +1939,7 @@ document.addEventListener('touchmove', (e) => { if (e.touches.length > 1) e.prev
   renderAdd();
   setupSW();
   window.addEventListener('online', () => syncNow(false));
-  window.addEventListener('resize', () => { if ($('#v-add').classList.contains('on')) renderDay(); });
+  window.addEventListener('resize', () => { if ($('#v-add').classList.contains('on')) { renderDay(); fitAmount(); } });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { autoSync(); checkUpdate(false); } });
   setTimeout(autoSync, 1500);
 })();

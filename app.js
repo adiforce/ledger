@@ -1,5 +1,5 @@
 'use strict';
-const VERSION = '1.34.0';
+const VERSION = '1.35.0';
 
 /* ── 預設分類（跟轉換腳本同一套 ID，匯入時會對上）── */
 const DEFAULT_TREE = {
@@ -915,7 +915,7 @@ function setupSwipe() {
 }
 
 /* ── 明細：單筆內容彈窗，按「編輯」才進編輯畫面 ── */
-let popId = null;
+let popId = null, popText = '';
 function openTxPop(id) {
   const t = S.tx.find((x) => x.id === id);
   if (!t) return;
@@ -932,6 +932,8 @@ function openTxPop(id) {
   rows.push(['備註', t.note || '（無）']);
   $('#tpHead').innerHTML = `${catIcon(t.categoryId)}<div class="tp-c"><b>${esc(sub)}</b><small>${esc(dayLabel(t.date))}</small></div>
     <div class="tp-a${inc ? ' inc' : ''}">${inc ? '+' : ''}${money(t.amount)}</div>`;
+  popText = [rows[0][1], `${rows[2][1].replace(' ／ ', '／')}　${inc ? '收入' : '支出'} ${money(t.amount)}`,
+    t.scheduled ? `（預定・${REPEAT_LABEL[t.repeat || '']}）` : '', t.note || ''].filter(Boolean).join('\n');
   $('#tpBody').innerHTML = rows.map(([k, v]) => `<div class="tp-r"><span>${k}</span><div>${esc(v)}</div></div>`).join('');
   $('#txPop').classList.add('on');
 }
@@ -939,6 +941,17 @@ function closeTxPop() { $('#txPop').classList.remove('on'); popId = null; }
 function setupTxPop() {
   $('#txPop').addEventListener('click', (e) => { if (e.target.id === 'txPop') closeTxPop(); });
   $('#tpClose').addEventListener('click', closeTxPop);
+  $('#tpCopy').addEventListener('click', async () => {
+    let ok = false;
+    try { await navigator.clipboard.writeText(popText); ok = true; } catch (e) {
+      const ta = document.createElement('textarea');
+      ta.value = popText; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:-100px;opacity:0';
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, popText.length);
+      try { ok = document.execCommand('copy'); } catch (e2) {}
+      ta.remove();
+    }
+    toast(ok ? '已複製' : '複製失敗');
+  });
   $('#tpEdit').addEventListener('click', () => { const id = popId; closeTxPop(); if (id) startEdit(id); });
 }
 

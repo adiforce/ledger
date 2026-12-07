@@ -1,5 +1,5 @@
 'use strict';
-const VERSION = '1.31.0';
+const VERSION = '1.32.0';
 
 /* ── 預設分類（跟轉換腳本同一套 ID，匯入時會對上）── */
 const DEFAULT_TREE = {
@@ -1594,6 +1594,56 @@ function syncStatus(text, err) {
   const el = $('#syncStatus');
   if (el) { el.textContent = text; el.classList.toggle('over-t', !!err); }
 }
+// 分類雙向合併：只在按「強制更新」時跑。雲端和本機的分類取聯集（ID 相同留本機的；同父層同名視為同一個），再把結果寫回雲端
+// 注意：刪除分類不會同步（刪掉的下次合併會被另一邊補回來）
+async function mergeCategories() {
+  const cfg = await syncCfg();
+  if (!cfg.url || !cfg.key || !navigator.onLine) return null;
+  const dev = await deviceId();
+  const r = await post(cfg.url, { key: cfg.key, deviceId: dev, changes: [], pull: false, getCats: true });
+  if (!r.catsOk) throw new Error('雲端的 Code.gs 要更新並重新部署');
+  const have = new Set(S.cats.map((c) => c.id));
+  const rem = (r.categories || []).filter((c) => !have.has(c.id));
+  let added = 0;
+  for (const pass of [0, 1]) {
+    for (const c of rem) {
+      if (!!c.parentId !== !!pass) continue;
+      if (c.parentId && !S.cats.some((x) => x.id === c.parentId)) continue;
+      S.cats.push({ id: c.id, name: c.name, parentId: c.parentId || null, type: c.type, order: S.cats.filter((x) => x.parentId === (c.parentId || null) && x.type === c.type).length });
+      added++;
+    }
+  }
+  const remap = new Map();
+  const dedupe = (list) => {
+    const seen = new Map();
+    const rank = (c) => (c.id.startsWith('c-') ? 1 : 0);
+    for (const c of list.slice().sort((x, y) => rank(x) - rank(y) || (x.id < y.id ? -1 : 1))) {
+      const k = c.type + '|' + (c.parentId || '') + '|' + c.name;
+      if (seen.has(k)) remap.set(c.id, seen.get(k).id); else seen.set(k, c);
+    }
+  };
+  dedupe(S.cats.filter((c) => !c.parentId));
+  for (const c of S.cats) if (c.parentId && remap.has(c.parentId)) c.parentId = remap.get(c.parentId);
+  dedupe(S.cats.filter((c) => c.parentId));
+  if (remap.size) S.cats = S.cats.filter((c) => !remap.has(c.id));
+  if (remap.size) await delMany('categories', [...remap.keys()]);
+  await putMany('categories', S.cats);
+  indexCats();
+  let moved = 0;
+  if (remap.size) {
+    const now = new Date().toISOString(), ch = [];
+    for (const t of S.tx) {
+      let c = false;
+      if (remap.has(t.categoryId)) { t.categoryId = remap.get(t.categoryId); c = true; }
+      if (remap.has(t.subcategoryId)) { t.subcategoryId = remap.get(t.subcategoryId); c = true; }
+      if (c) { t.updatedAt = now; ch.push(t); }
+    }
+    if (ch.length) { await putMany('tx', ch); moved = ch.length; }
+  }
+  await post(cfg.url, { key: cfg.key, deviceId: dev, changes: [], pull: false, categories: S.cats });
+  if (moved) scheduleSync(1500);
+  return { added, merged: remap.size, moved };
+}
 async function syncNow(manual) {
   if (SYNC.running) return;
   const cfg = await syncCfg();
@@ -1620,7 +1670,7 @@ async function syncNow(manual) {
       const chunk = dirty.slice(i * CHUNK, (i + 1) * CHUNK);
       if (n > 1) syncStatus(`上傳中 ${i + 1}/${n}…`);
       const isLast = i === n - 1;
-      last = await post(cfg.url, { ...base, changes: chunk.map(forServer), categories: i === 0 ? S.cats : undefined,
+      last = await post(cfg.url, { ...base, changes: chunk.map(forServer),
         budget: i === 0 ? BUDGET : undefined, pull: isLast, since: cfg.pullCursor });
       const done = [];
       for (const t of chunk) if (t.updatedAt === snap.get(t.id)) { t._s = t.updatedAt; done.push(t); }
@@ -1918,8 +1968,12 @@ async function checkUpdate(manual) {
 }
 // 強制更新：清掉 Service Worker 和程式快取後重新載入（紀錄存在 IndexedDB，不會被動到）
 async function forceUpdate() {
-  if (!confirm('會清除程式快取並重新載入最新版。\n你的紀錄不受影響。確定嗎？')) return;
+  if (!confirm('會先合併雲端的分類（有設定同步才會），再清除程式快取並重新載入最新版。\n你的紀錄不受影響。確定嗎？')) return;
   toast('更新中…');
+  try {
+    const m = await mergeCategories();
+    if (m && (m.added || m.merged)) { toast(`分類已合併：新增 ${m.added}、重複併掉 ${m.merged}`); await new Promise((r) => setTimeout(r, 1500)); }
+  } catch (e) { toast('分類合併失敗：' + e.message); await new Promise((r) => setTimeout(r, 2500)); }
   try {
     await Promise.all(['./', 'index.html', 'app.js', 'sw.js'].map((u) => fetch(u, { cache: 'reload' }).catch(() => {})));
     if ('serviceWorker' in navigator) {

@@ -1,5 +1,5 @@
 'use strict';
-const VERSION = '1.33.0';
+const VERSION = '1.34.0';
 
 /* ── 預設分類（跟轉換腳本同一套 ID，匯入時會對上）── */
 const DEFAULT_TREE = {
@@ -910,8 +910,36 @@ function setupSwipe() {
     const r = e.target.closest('.row');
     if (!r || r.dataset.swiped) return;
     if (openRow) { close(openRow); openRow = null; return; }
-    startEdit(r.dataset.id);
+    openTxPop(r.dataset.id);
   });
+}
+
+/* ── 明細：單筆內容彈窗，按「編輯」才進編輯畫面 ── */
+let popId = null;
+function openTxPop(id) {
+  const t = S.tx.find((x) => x.id === id);
+  if (!t) return;
+  popId = id;
+  const inc = t.type === 'income';
+  const root = catName(t.categoryId), sub = catName(t.subcategoryId);
+  const d = new Date(t.date + 'T00:00:00');
+  const rows = [
+    ['日期', `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}（${WEEK[d.getDay()]}）`],
+    ['類型', inc ? '收入' : '支出'],
+    ['分類', root !== sub ? `${root} ／ ${sub}` : sub],
+  ];
+  if (t.scheduled) rows.push(['預定', `尚未入帳・${REPEAT_LABEL[t.repeat || '']}`]);
+  rows.push(['備註', t.note || '（無）']);
+  $('#tpHead').innerHTML = `${catIcon(t.categoryId)}<div class="tp-c"><b>${esc(sub)}</b><small>${esc(dayLabel(t.date))}</small></div>
+    <div class="tp-a${inc ? ' inc' : ''}">${inc ? '+' : ''}${money(t.amount)}</div>`;
+  $('#tpBody').innerHTML = rows.map(([k, v]) => `<div class="tp-r"><span>${k}</span><div>${esc(v)}</div></div>`).join('');
+  $('#txPop').classList.add('on');
+}
+function closeTxPop() { $('#txPop').classList.remove('on'); popId = null; }
+function setupTxPop() {
+  $('#txPop').addEventListener('click', (e) => { if (e.target.id === 'txPop') closeTxPop(); });
+  $('#tpClose').addEventListener('click', closeTxPop);
+  $('#tpEdit').addEventListener('click', () => { const id = popId; closeTxPop(); if (id) startEdit(id); });
 }
 
 /* ── 設定 ── */
@@ -1840,6 +1868,7 @@ function bind() {
   });
   $('#btnConfirm').addEventListener('click', confirmScheduled);
   setupDaySwipe();
+  setupTxPop();
   $('#dayInline').addEventListener('click', (e) => {
     const r = e.target.closest('.row'); if (!r || r.dataset.id === S.editing) return;
     if (!S.editing) { S.returnTo = 'add'; S.returnDate = S.date; }

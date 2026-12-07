@@ -1,5 +1,5 @@
 'use strict';
-const VERSION = '1.30.0';
+const VERSION = '1.31.0';
 
 /* ── 預設分類（跟轉換腳本同一套 ID，匯入時會對上）── */
 const DEFAULT_TREE = {
@@ -9,13 +9,12 @@ const DEFAULT_TREE = {
     '居住': ['房貸', '管理費', '家具家用', '稅費'],
     '帳單': ['水電瓦斯', '電話網路'],
     '購物': ['3C', '服飾', '美容美髮', '書籍', '日用雜貨'],
-    '娛樂': ['玩樂', '夾娃娃', '運動'],
+    '娛樂': ['玩樂', '夾娃娃', '運動', '旅遊'],
     '醫療保險': ['醫療', '保險', '保健食品'],
     '人情': ['送禮'],
     '皓皓': ['皓皓'],
     '寵物': ['貓'],
     '其他': ['其他'],
-    '旅遊': ['住宿', '機票', '交通', '餐飲', '購物', '玩樂', '其他'],   // v1.30.0 內建（ID 固定 exp-11，兩台裝置才對得上）
   },
   income: { '收入': ['薪水', '拍賣', '發票中獎', '股票', '其他收入'] },
 };
@@ -46,7 +45,6 @@ const HD = {
   cat: { f: 'M5 9L4.6 3.6L9 6.6Q12 5.8 15 6.6L19.4 3.6L19 9Q21 12 20 15.4Q18.4 20 12 20Q5.6 20 4 15.4Q3 12 5 9Z', k: ['M5 9.1L4.5 3.5L9 6.5Q12 5.7 15.1 6.6L19.5 3.5L19.1 9.1Q21.1 12.1 20.1 15.5Q18.4 20.1 12 20.1Q5.5 20 3.9 15.4Q3 12 5.1 8.9', 'M8.3 12.3Q9.3 11 10.3 12.3', 'M13.7 12.3Q14.7 11 15.7 12.3', 'M11.2 14.4L12 15L12.8 14.4', 'M12 15Q11.1 16.5 10 15.8', 'M12 15Q12.9 16.5 14 15.8', 'M1.6 13.4L6.4 14.2', 'M2 16.5L6.6 15.6', 'M22.4 13.4L17.6 14.2', 'M22 16.5L17.4 15.6'] },
   box: { f: 'M4 9L12 12.4L20 9L20 17.6L12 21L4 17.6Z', k: ['M4 8.6L12 5L20.1 8.7L12 12.3Z', 'M4 8.9L4.2 17.6L12 21.2L19.8 17.7L20 8.8', 'M12 12.3L12.1 21', 'M8 6.8L16.1 10.5', 'M16.4 15.4L18.4 14.5'] },
   coin: { f: 'M8.6 8Q3.4 12.4 4.4 17Q5.4 20.8 12 20.8Q18.6 20.8 19.6 17Q20.6 12.4 15.4 8Z', k: ['M8.7 8Q3.3 12.4 4.3 17.1Q5.4 20.9 12 20.9Q18.7 20.8 19.7 17Q20.6 12.3 15.3 7.9', 'M8.4 8.1Q12 8.9 15.6 8', 'M9 7.6L7.4 4Q12 2.3 16.6 4.1L15 7.6', 'M13.7 12.6Q12 11.3 10.6 12.4Q9.7 13.7 12 14.4Q14.5 15.2 13.4 16.8Q12 17.9 10.1 16.6', 'M12 10.6L12 11.7', 'M12 17.5L12 18.6'] },
-  suit: { f: 'M4 9L20 9L20 20.5L4 20.5Z', k: ['M3.9 8.8Q12 8.4 20.1 8.9L20.2 20.6Q12 21 3.8 20.5Z', 'M9 8.7L9.1 5.6Q12 4.8 14.9 5.6L15 8.7', 'M8.6 11.6L8.7 17.6', 'M15.4 11.5L15.3 17.7'] },
   tag: { f: 'M3.5 4L11 3.6L20.6 13.2L13.2 20.6L3.6 11Z', k: ['M3.4 4.1L11.1 3.5L20.7 13.1L13.2 20.7L3.5 11.1Z'], o: [[7.6, 7.6, 1.4]] },
   /* 線條小圖示（無色塊，跟著文字顏色） */
   dots: { k: ['M6.8 5.6Q8.6 5.7 8.4 7.3Q8.2 8.7 6.8 8.5Q5.3 8.3 5.5 6.9Q5.7 5.7 7 5.6', 'M17 5.4Q18.7 5.6 18.5 7.1Q18.3 8.6 16.9 8.4Q15.4 8.3 15.6 6.8Q15.8 5.5 17.2 5.5', 'M6.9 15.6Q8.6 15.7 8.5 17.2Q8.3 18.7 6.8 18.5Q5.4 18.3 5.5 16.9Q5.7 15.6 7.1 15.6', 'M17.1 15.5Q18.6 15.7 18.5 17.1Q18.3 18.6 16.9 18.5Q15.4 18.3 15.6 16.9Q15.8 15.5 17.3 15.6'] },
@@ -74,7 +72,7 @@ function hd(name, color, cls = '') {
 const CAT_LOOK = {
   'exp-00': ['bowl', '#f97316'], 'exp-01': ['car', '#3b82f6'], 'exp-02': ['house', '#8b5cf6'], 'exp-03': ['bulb', '#eab308'],
   'exp-04': ['bag', '#ec4899'], 'exp-05': ['pad', '#22c55e'], 'exp-06': ['pill', '#14b8a6'], 'exp-07': ['gift', '#ef4444'],
-  'exp-08': ['kid', '#84cc16'], 'exp-09': ['cat', '#b45309'], 'exp-10': ['box', '#64748b'], 'exp-11': ['suit', '#06b6d4'], 'inc-00': ['coin', '#16a34a'],
+  'exp-08': ['kid', '#84cc16'], 'exp-09': ['cat', '#b45309'], 'exp-10': ['box', '#64748b'], 'inc-00': ['coin', '#16a34a'],
 };
 function catLook(rootId) {
   const c = S.catById.get(rootId);
@@ -289,43 +287,29 @@ async function ensureSub(rid, name, id) {
   const c = { id, name, parentId: rid, type: 'expense', order: S.cats.filter((x) => x.parentId === rid).length };
   S.cats.push(c); await putMany('categories', [c]);
 }
-// v1.30.0 內建「旅遊」大類（exp-11）：舊裝置自動補上；若之前自己加過同名大類，就併進內建這個（紀錄跟著改），不然兩台裝置 ID 對不上
+// v1.31.0 內建「娛樂 > 旅遊」（exp-05-03）。舊裝置補上；之前的獨立「旅遊」大類（v1.30.0 內建或自己加的）併進來，紀錄跟著改
 async function ensureTravel() {
-  const R = 'exp-11';
-  const want = DEFAULT_TREE.expense['旅遊'].map((n, j) => [n, `${R}-${String(j).padStart(2, '0')}`]);
-  const addCats = [], dropIds = [], catMap = new Map(), subMap = new Map();
-  if (!S.cats.some((c) => c.id === R)) {
-    const c = { id: R, name: '旅遊', parentId: null, type: 'expense', order: S.cats.filter((x) => x.type === 'expense' && !x.parentId).length };
-    S.cats.push(c); addCats.push(c);
+  const P = 'exp-05', ID = 'exp-05-03';
+  if (!S.cats.some((c) => c.id === P)) return;
+  const roots = S.cats.filter((c) => !c.parentId && c.type === 'expense' && c.name === '旅遊').map((c) => c.id);
+  const oldSubs = new Set(S.cats.filter((c) => c.parentId && (roots.includes(c.parentId) || (c.parentId === P && c.name === '旅遊' && c.id !== ID))).map((c) => c.id));
+  let tgt = S.cats.find((c) => c.id === ID && c.parentId === P);
+  const add = [];
+  if (!tgt) {
+    tgt = { id: S.cats.some((c) => c.id === ID) ? 'c-' + uid() : ID, name: '旅遊', parentId: P, type: 'expense', order: S.cats.filter((x) => x.parentId === P).length };
+    S.cats.push(tgt); add.push(tgt);
   }
-  const customs = S.cats.filter((c) => !c.parentId && c.type === 'expense' && c.name === '旅遊' && c.id !== R);
-  for (const cu of customs) {
-    catMap.set(cu.id, R); dropIds.push(cu.id);
-    for (const s of S.cats.filter((x) => x.parentId === cu.id)) {
-      const hit = want.find(([n, id]) => n === s.name && !S.cats.some((x) => x.id === id));
-      const n = { ...s, parentId: R, order: S.cats.filter((x) => x.parentId === R).length };
-      if (hit) { n.id = hit[1]; subMap.set(s.id, n.id); dropIds.push(s.id); }
-      S.cats = S.cats.filter((x) => x.id !== s.id); S.cats.push(n); addCats.push(n);
+  const drop = [...roots, ...oldSubs].filter((id) => id !== tgt.id);
+  if (drop.length) { S.cats = S.cats.filter((c) => !drop.includes(c.id)); await delMany('categories', drop); }
+  if (add.length) await putMany('categories', add);
+  if (!drop.length) return;
+  const now = new Date().toISOString(), ch = [];
+  for (const t of await getAll('tx')) {
+    if (roots.includes(t.categoryId) || oldSubs.has(t.subcategoryId)) {
+      t.categoryId = P; t.subcategoryId = tgt.id; t.updatedAt = now; ch.push(t);
     }
   }
-  S.cats = S.cats.filter((c) => !dropIds.includes(c.id) || c.id === R);
-  for (const [name, id] of want) {
-    if (S.cats.some((c) => c.parentId === R && c.name === name)) continue;
-    const c = { id: S.cats.some((x) => x.id === id) ? 'c-' + uid() : id, name, parentId: R, type: 'expense', order: S.cats.filter((x) => x.parentId === R).length };
-    S.cats.push(c); addCats.push(c);
-  }
-  if (dropIds.length) await delMany('categories', dropIds);
-  if (addCats.length) await putMany('categories', addCats);
-  if (catMap.size || subMap.size) {
-    const now = new Date().toISOString(), ch = [];
-    for (const t of await getAll('tx')) {
-      let c = false;
-      if (catMap.has(t.categoryId)) { t.categoryId = catMap.get(t.categoryId); c = true; }
-      if (subMap.has(t.subcategoryId)) { t.subcategoryId = subMap.get(t.subcategoryId); c = true; }
-      if (c) { t.updatedAt = now; ch.push(t); }
-    }
-    if (ch.length) await putMany('tx', ch);
-  }
+  if (ch.length) await putMany('tx', ch);
 }
 async function loadAll() {
   S.cats = await getAll('categories');

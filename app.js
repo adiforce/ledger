@@ -1,5 +1,5 @@
 'use strict';
-const VERSION = '1.32.0';
+const VERSION = '1.33.0';
 
 /* ── 預設分類（跟轉換腳本同一套 ID，匯入時會對上）── */
 const DEFAULT_TREE = {
@@ -1087,15 +1087,33 @@ async function parseJson(file) {
     return r;
   });
   const categories = (data.categories || []).map(({ id, name, parentId, type, order }) => ({ id, name, parentId: parentId ?? null, type, order: order ?? 0 }));
-  return { source: '備份檔', tx, categories, budgets: Array.isArray(data.budgets) ? data.budgets : null, note: '' };
+  return { source: '備份檔', tx, categories, budgets: Array.isArray(data.budgets) ? data.budgets : null, note: '', updateExisting: !!data.updateExisting };
 }
 
 const IMP = { all: [], shown: [], sel: new Set(), dup: new Set(), ignored: new Set(), showIgnored: false, limit: 200, parsed: null };
+// 匯入檔標了 updateExisting：App 裡已有相同 id 但分類不一樣的紀錄，問過之後改成檔案裡的分類（只改分類，其他不動）
+async function fixExisting(parsed) {
+  const byId = new Map(S.tx.map((t) => [t.id, t]));
+  const fix = [];
+  for (const t of parsed.tx) {
+    const l = byId.get(t.id);
+    if (l && (l.categoryId !== t.categoryId || l.subcategoryId !== t.subcategoryId)) fix.push([l, t]);
+  }
+  if (!fix.length) return;
+  if (!confirm(`App 裡已經有 ${fix.length.toLocaleString()} 筆相同 id 的紀錄，但分類跟檔案不一樣。\n要把它們的分類改成檔案裡的嗎？（金額、日期、備註不動）`)) return;
+  const now = new Date().toISOString();
+  for (const [l, t] of fix) { l.categoryId = t.categoryId; l.subcategoryId = t.subcategoryId; l.updatedAt = now; }
+  await putMany('tx', fix.map((f) => f[0]));
+  rebuildIndexes();
+  toast(`已更新 ${fix.length.toLocaleString()} 筆的分類`);
+  scheduleSync(1500);
+}
 async function importData(file) {
   busy(true);
   try {
     const head = new Uint8Array(await file.slice(0, 4).arrayBuffer());
     const parsed = head[0] === 0x50 && head[1] === 0x4b ? await parseSbk(file) : await parseJson(file);
+    if (parsed.updateExisting) await fixExisting(parsed);
     openImport(parsed, new Set((await getMeta('importIgnored')) || []));
   } catch (err) {
     toast('匯入失敗：' + (err.message || err));

@@ -1,5 +1,5 @@
 'use strict';
-const VERSION = '1.35.0';
+const VERSION = '1.36.0';
 
 /* ── 預設分類（跟轉換腳本同一套 ID，匯入時會對上）── */
 const DEFAULT_TREE = {
@@ -437,7 +437,7 @@ function renderCats() {
 }
 function renderSugs() {
   const q = $('#note').value.trim();
-  const done = '<button class="chip done" data-done>完成</button>';
+  const done = `<button class="chip save" data-save>${S.editing ? '儲存' : '記帳'}</button><button class="chip done" data-done>完成</button>`;
   if (!q) { $('#sugs').innerHTML = done; return; }
   const out = [];
   for (const [note, e] of S.noteIdx) {
@@ -1855,6 +1855,7 @@ function bind() {
   // 點建議：iOS 會在 click 之前先讓備註框失焦、建議列跟著隱藏，click 就落空，
   // 所以手機改在 touchend 直接處理（並 preventDefault 擋掉後續的失焦與 click），滑動捲動則不算點擊
   const pickSug = (target) => {
+    if (target.closest('[data-save]')) { $('#note').blur(); save(); return; }   // 鍵盤開著也能直接記帳
     if (target.closest('[data-done]')) { $('#note').blur(); return; }
     const b = target.closest('[data-note]'); if (!b) return;
     const n = b.dataset.note, info = S.noteIdx.get(n);

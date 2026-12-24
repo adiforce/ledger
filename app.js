@@ -1,5 +1,5 @@
 'use strict';
-const VERSION = '1.52.0';
+const VERSION = '1.53.0';
 
 /* ── 預設分類（跟轉換腳本同一套 ID，匯入時會對上）── */
 const DEFAULT_TREE = {
@@ -2063,15 +2063,15 @@ const ANIME_GIRLS = {
 };
 const ANIME_SEASON_LINE = { spring: '春天也要記帳喔', summer: '夏天也要記帳喔', autumn: '秋天也要記帳喔', winter: '冬天也要記帳喔',
   christmas: '聖誕快樂！', newyear: '新年快樂！', halloween: '不給糖就搗蛋', valentine: '巧克力記帳了嗎', pajama: '該睡了，明天再記' };
-/* 服裝優先序：睡衣(22:00-07:00 現在時間) > 節日(看的日期) > 四季 */
+/* 服裝優先序：節日(看的日期，整天) > 睡衣(22:00-07:00 現在時間) > 四季 */
 function animeOutfit(date) {
-  const h = new Date().getHours();
-  if (h >= 22 || h < 7) return 'pajama';
   const md = date.slice(5, 10);
   if (md === '12-24' || md === '12-25') return 'christmas';
   if (md === '01-01') return 'newyear';
   if (md === '10-31') return 'halloween';
   if (md === '02-14') return 'valentine';
+  const h = new Date().getHours();
+  if (h >= 22 || h < 7) return 'pajama';
   return seasonOf(date);
 }
 setInterval(() => { if (typeof S !== 'undefined' && S.date) animeSetSeason(animeOutfit(S.date)); }, 60000);

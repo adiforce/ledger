@@ -1201,6 +1201,19 @@ html[data-theme=anime] body{min-height:100dvh;background:
 html[data-theme=anime] .fab-main::before{content:"";width:26px;height:26px;flex:none;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M12 4v16M4 12h16'/%3E%3C/svg%3E") center/contain no-repeat;
   transition:transform .25s}
+/* v15：拿掉 7 的薄荷綠常亮，改 5 柔和橘色底白字 */
+html[data-theme=anime] .add-bottom .keypad button:first-child{background:#fff;border:1.5px solid #c4e9e4;color:#0d3d3a}
+html[data-theme=anime] .add-bottom .keypad button:nth-child(6){background:linear-gradient(160deg,#ffb26b,#f58a4c);
+  border:2px solid #e97836;color:#fff;box-shadow:0 3px 10px rgba(233,120,54,.28)}
+html[data-theme=anime] .add-bottom .keypad button:nth-child(6):active{background:linear-gradient(160deg,#f79d55,#e97836);border-color:#d96a2d}
+/* v15b：拿掉「選擇分類」標籤行（含本月統計入口），省下高度給當天明細；
+   回今天改跨在分類磚上緣中央的小藥丸，不佔新行（在今天時淡掉、別天亮起） */
+html[data-theme=anime] .anime-cat-label{display:none}
+html[data-theme=anime] .add-bottom .day-nav-row,
+html[data-theme=anime] #v-add:has(.day-page.cur .day-inline .list) .add-bottom .day-nav-row{top:-8px;z-index:4}
+html[data-theme=anime] .dn.mid{height:24px;padding:0 12px;font-size:12px}
+html[data-theme=anime] .dn.mid:not(:disabled){background:linear-gradient(160deg,#14b8a6,#0b7a6e);
+  border-color:#0b7a6e;color:#fff;box-shadow:0 3px 10px rgba(11,122,110,.35)}
 </style>
 <link rel="stylesheet" href="fonts/iansui.css">
 </head>

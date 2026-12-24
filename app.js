@@ -1,5 +1,5 @@
 'use strict';
-const VERSION = '1.50.0';
+const VERSION = '1.51.0';
 
 /* ── 預設分類（跟轉換腳本同一套 ID，匯入時會對上）── */
 const DEFAULT_TREE = {
@@ -2123,10 +2123,6 @@ function animeEnsureDom() {
   pop.id = 'animePop'; pop.className = 'anime-el'; pop.setAttribute('aria-hidden', 'true');
   pop.innerHTML = '<div class="ap-fx"></div><span class="ap-star s1">✦</span><span class="ap-star s2">✦</span><span class="ap-star s3">✦</span><span class="ap-star s4">✦</span><div class="ap-bubble"></div><img alt="">';
   ($('.add-bottom') || document.body).appendChild(pop);
-  const label = document.createElement('div');
-  label.className = 'anime-cat-label'; label.innerHTML = '<b>選擇分類</b><button type="button">本月統計 &gt;</button>';
-  label.querySelector('button').addEventListener('click', () => switchView('v-stat'));
-  const tiles = $('#freqCats'); tiles.parentNode.insertBefore(label, tiles);
   const today = document.createElement('div');
   today.className = 'amt-today anime-el'; today.id = 'animeAmtToday';
   $('.amt-row').appendChild(today);

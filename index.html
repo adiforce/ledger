@@ -1180,41 +1180,7 @@ html[data-theme=anime] #v-add:has(.day-page.cur .day-inline .list) #animeCat{hei
 }
 html[data-theme=anime] #animePop,
 html[data-theme=anime] #v-add:has(.day-page.cur .day-inline .list) #animePop{height:292px;bottom:118px}
-/* v12：明細區封頂（約 3 筆高），高螢幕多出的高度分給分類磚與鍵盤長高，
-   不再撐成巨大空卡；版面仍固定、0/2/10 筆座標一致 */
-html[data-theme=anime] .add-top{flex:0 0 auto}
-html[data-theme=anime] .add-top>.day-pager{flex:none}
-html[data-theme=anime] .day-page .day-wrap,
-html[data-theme=anime] .day-wrap:has(.di-empty){flex:none;height:148px}
-html[data-theme=anime] .add-bottom{flex:1 1 auto;min-height:0}
-html[data-theme=anime] .tiles{flex:.85 1 0;min-height:0;grid-template-rows:1fr 1fr}
-html[data-theme=anime] .tile,
-html[data-theme=anime] #v-add:has(.day-page.cur .day-inline .list) .tile,
-html[data-theme=anime] #v-add:not(:has(.day-page.cur .day-inline .list)) .tile{height:auto;min-height:60px}
-html[data-theme=anime] .add-bottom .keypad{flex:1.55 1 0;min-height:0;grid-template-rows:repeat(4,1fr)}
-html[data-theme=anime] .add-bottom .keypad button,
-html[data-theme=anime] #v-add:has(.day-page.cur .day-inline .list) .add-bottom .keypad button,
-html[data-theme=anime] #v-add:not(:has(.day-page.cur .day-inline .list)) .add-bottom .keypad button{height:auto;min-height:47px}
-html[data-theme=anime] .keypad button:nth-child(12),
-html[data-theme=anime] #v-add:has(.day-page.cur .day-inline .list) .keypad button:nth-child(12),
-html[data-theme=anime] #v-add:not(:has(.day-page.cur .day-inline .list)) .keypad button:nth-child(12){height:25px;min-height:25px}
-/* 女角完整呈現：拿掉下緣淡出遮罩，層級拉到明細卡之上（下緣不被空卡蓋住） */
-html[data-theme=anime] #animeGirl,
-html[data-theme=anime] #v-add:has(.day-page.cur .day-inline .list) #animeGirl{z-index:2;height:216px;top:0;right:-22px}
-html[data-theme=anime] #animeGirl img{-webkit-mask-image:linear-gradient(180deg,#000 93%,transparent 100%);mask-image:linear-gradient(180deg,#000 93%,transparent 100%)}
-@media (max-height:760px){
-  html[data-theme=anime] #animeGirl,
-  html[data-theme=anime] #v-add:has(.day-page.cur .day-inline .list) #animeGirl{height:204px}
-  html[data-theme=anime] .day-page .day-wrap,
-  html[data-theme=anime] .day-wrap:has(.di-empty){height:126px}
-  html[data-theme=anime] .tile,
-  html[data-theme=anime] #v-add:has(.day-page.cur .day-inline .list) .tile,
-  html[data-theme=anime] #v-add:not(:has(.day-page.cur .day-inline .list)) .tile{min-height:56px}
-  html[data-theme=anime] .add-bottom .keypad button,
-  html[data-theme=anime] #v-add:has(.day-page.cur .day-inline .list) .add-bottom .keypad button,
-  html[data-theme=anime] #v-add:not(:has(.day-page.cur .day-inline .list)) .add-bottom .keypad button{min-height:44px}
-}
-
+/* v13：記帳頁回退 v1.47 版面（明細區吃剩餘高度、女角 192px），只保留下方圓框裁切 */
 /* v12b：圓框逐位裁切——縮小倍率讓八位臉完整置中（四季 32 張逐張模擬檢查） */
 html[data-theme=anime] .sum-card .anime-page-girl img,
 html[data-theme=anime] .hero .anime-page-girl img{width:120%;max-width:none;margin:-2% 0 0 -10%}

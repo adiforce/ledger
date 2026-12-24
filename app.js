@@ -1,5 +1,5 @@
 'use strict';
-const VERSION = '1.46.0';
+const VERSION = '1.47.0';
 
 /* ── 預設分類（跟轉換腳本同一套 ID，匯入時會對上）── */
 const DEFAULT_TREE = {
@@ -755,7 +755,6 @@ function renderDay() {
     <div class="list">${items.length
       ? items.map((t) => rowHTML(t).replace('class="row"', `class="row${t.id === S.editing ? ' editing' : ''}"`)).join('')
       : '<div class="dl-empty">這天沒有紀錄，左右滑可以換天</div>'}</div>`;
-  animeDayEmpty();
 }
 
 function startEdit(id) {
@@ -2143,7 +2142,6 @@ async function animeRefresh() {
   g.querySelector('.ag-bubble').textContent = ANIME_SEASON_LINE[animeSeason];
   $('#animeCat img').src = assets.cat;
   animeAmtToday(dayData(S.date));
-  animeDayEmpty();
 }
 function animeSetSeason(s) {
   if (s === animeSeason) return;
@@ -2201,18 +2199,6 @@ function animeAmtToday(dd) {
   el.innerHTML = dd.items.length
     ? `<b>${dd.md}支出</b>${money(dd.exp)}${dd.inc ? `・收入 ${money(dd.inc)}` : ''}`
     : `<b>${dd.md}支出</b>尚未有任何紀錄`;
-}
-function animeDayEmpty() {
-  if (!animeOn()) return;
-  const assets = window.ANIME_ASSETS && window.ANIME_ASSETS[animeSeason];
-  if (!assets) return;
-  document.querySelectorAll('.di-empty').forEach((el) => {
-    if (!el.querySelector('.anime-empty-cat')) {
-      const img = document.createElement('img');
-      img.className = 'anime-empty-cat'; img.src = assets.cat; img.alt = '';
-      el.prepend(img);
-    }
-  });
 }
 
 /* ── 外觀：跟隨系統／淺色／深色／動漫（存在這個瀏覽器） ── */

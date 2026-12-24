@@ -1110,6 +1110,76 @@ html[data-theme=anime] #animeGirl .ag-bubble{right:calc(100% - 62px)}
 html[data-theme=anime] #animePop{right:-14px;height:292px}
 html[data-theme=anime] .sum-card .anime-page-girl img,
 html[data-theme=anime] .hero .anime-page-girl img{width:152%;max-width:none;margin-left:-26%}
+
+/* v11：版面固定——有/無紀錄同一套尺寸，金額卡以下錨定下方不移動；
+   明細區吃掉剩餘高度（空白留在區內、列表卡撐滿），多筆在區內捲動 */
+html[data-theme=anime] #v-add .date-hero,
+html[data-theme=anime] #v-add:has(.day-page.cur .day-inline .list) .date-hero,
+html[data-theme=anime] #v-add:not(:has(.day-page.cur .day-inline .list)) .date-hero{margin-top:26px;min-height:66px}
+html[data-theme=anime] #animeGirl,
+html[data-theme=anime] #v-add:has(.day-page.cur .day-inline .list) #animeGirl{height:192px;top:0}
+html[data-theme=anime] #animeGirl .ag-bubble,
+html[data-theme=anime] #v-add:has(.day-page.cur .day-inline .list) #animeGirl .ag-bubble{top:4px;font-size:13.5px;padding:6px 11px}
+html[data-theme=anime] .day-wrap{margin-top:6px;flex:1 1 auto;min-height:0}
+html[data-theme=anime] .day-wrap:has(.di-empty){flex:1 1 auto}
+html[data-theme=anime] .day-inline{height:100%}
+html[data-theme=anime] .day-inline .list{min-height:100%;box-sizing:border-box}
+html[data-theme=anime] .day-inline .row{padding-top:6px;padding-bottom:6px}
+html[data-theme=anime] .di-empty{display:flex;height:100%;min-height:0;align-items:center;justify-content:center;
+  padding:0;background:rgba(255,255,255,.42);border:2px dashed rgba(99,202,189,.65);
+  border-radius:20px;color:#5b8a80;font-size:13.5px}
+html[data-theme=anime] .amt-row,
+html[data-theme=anime] #v-add:has(.day-page.cur .day-inline .list) .amt-row,
+html[data-theme=anime] #v-add:not(:has(.day-page.cur .day-inline .list)) .amt-row{margin-top:8px;min-height:92px;padding:8px 14px}
+html[data-theme=anime] .add-top .amt-row .amount,
+html[data-theme=anime] #v-add:has(.day-page.cur .day-inline .list) .add-top .amt-row .amount{font-size:48px}
+html[data-theme=anime] .note-wrap,
+html[data-theme=anime] #v-add:not(:has(.day-page.cur .day-inline .list)) .note-wrap{margin-top:8px}
+html[data-theme=anime] textarea.note-box,
+html[data-theme=anime] #v-add:has(.day-page.cur .day-inline .list) textarea.note-box{min-height:42px;padding-top:9px;padding-bottom:9px}
+html[data-theme=anime] .anime-cat-label,
+html[data-theme=anime] #v-add:not(:has(.day-page.cur .day-inline .list)) .anime-cat-label{padding:2px 0}
+html[data-theme=anime] .add-bottom,
+html[data-theme=anime] #v-add:has(.day-page.cur .day-inline .list) .add-bottom,
+html[data-theme=anime] #v-add:not(:has(.day-page.cur .day-inline .list)) .add-bottom{gap:7px;padding-top:5px}
+html[data-theme=anime] .tile,
+html[data-theme=anime] #v-add:has(.day-page.cur .day-inline .list) .tile,
+html[data-theme=anime] #v-add:not(:has(.day-page.cur .day-inline .list)) .tile{height:60px}
+html[data-theme=anime] .tile .ai,
+html[data-theme=anime] #v-add:has(.day-page.cur .day-inline .list) .tile .ai{width:32px;height:32px}
+html[data-theme=anime] .add-bottom .keypad button,
+html[data-theme=anime] #v-add:has(.day-page.cur .day-inline .list) .add-bottom .keypad button,
+html[data-theme=anime] #v-add:not(:has(.day-page.cur .day-inline .list)) .add-bottom .keypad button{height:47px;font-size:22px}
+html[data-theme=anime] .add-bottom .keypad .ok,
+html[data-theme=anime] #v-add:has(.day-page.cur .day-inline .list) .add-bottom .keypad .ok,
+html[data-theme=anime] #v-add:not(:has(.day-page.cur .day-inline .list)) .add-bottom .keypad .ok{height:auto}
+html[data-theme=anime] .keypad button:nth-child(12),
+html[data-theme=anime] #v-add:has(.day-page.cur .day-inline .list) .keypad button:nth-child(12),
+html[data-theme=anime] #v-add:not(:has(.day-page.cur .day-inline .list)) .keypad button:nth-child(12){height:24px;font-size:12.5px}
+html[data-theme=anime] .add-bottom .day-nav-row,
+html[data-theme=anime] #v-add:has(.day-page.cur .day-inline .list) .add-bottom .day-nav-row{top:8px}
+html[data-theme=anime] #animeCat,
+html[data-theme=anime] #v-add:has(.day-page.cur .day-inline .list) #animeCat{height:78px}
+@media (max-height:760px){
+  html[data-theme=anime] #v-add .date-hero,
+  html[data-theme=anime] #v-add:has(.day-page.cur .day-inline .list) .date-hero,
+  html[data-theme=anime] #v-add:not(:has(.day-page.cur .day-inline .list)) .date-hero{margin-top:30px;min-height:64px}
+  html[data-theme=anime] #animeGirl,
+  html[data-theme=anime] #v-add:has(.day-page.cur .day-inline .list) #animeGirl{height:186px}
+  html[data-theme=anime] .amt-row,
+  html[data-theme=anime] #v-add:has(.day-page.cur .day-inline .list) .amt-row,
+  html[data-theme=anime] #v-add:not(:has(.day-page.cur .day-inline .list)) .amt-row{min-height:92px}
+  html[data-theme=anime] .add-top .amt-row .amount,
+  html[data-theme=anime] #v-add:has(.day-page.cur .day-inline .list) .add-top .amt-row .amount{font-size:50px}
+  html[data-theme=anime] .tile,
+  html[data-theme=anime] #v-add:has(.day-page.cur .day-inline .list) .tile,
+  html[data-theme=anime] #v-add:not(:has(.day-page.cur .day-inline .list)) .tile{height:58px}
+  html[data-theme=anime] .add-bottom .keypad button,
+  html[data-theme=anime] #v-add:has(.day-page.cur .day-inline .list) .add-bottom .keypad button,
+  html[data-theme=anime] #v-add:not(:has(.day-page.cur .day-inline .list)) .add-bottom .keypad button{height:46px}
+}
+html[data-theme=anime] #animePop,
+html[data-theme=anime] #v-add:has(.day-page.cur .day-inline .list) #animePop{height:292px;bottom:118px}
 </style>
 <link rel="stylesheet" href="fonts/iansui.css">
 </head>

@@ -1190,6 +1190,17 @@ html[data-theme=anime] .anime-page-girl[data-girl=bocchi] img{width:112%;margin:
 html[data-theme=anime] .anime-page-girl[data-girl=nami] img{width:124%;margin:-2% 0 0 -12%}
 html[data-theme=anime] .anime-page-girl[data-girl=kana] img{width:118%;margin:-3% 0 0 -9%}
 html[data-theme=anime] .anime-page-girl[data-girl=reze] img{width:118%;margin:-3% 0 0 -9%}
+/* v14b：FAB + 改 SVG 置中（文字字形偏左下）；背景擴滿 viewport 含 safe-area、頂色與 theme-color 一致 */
+html[data-theme=anime]{background:#5fc3ee}
+html[data-theme=anime] body{min-height:100dvh;background:
+  radial-gradient(ellipse 340px 110px at 12% 7%,rgba(255,255,255,.85),transparent 70%),
+  radial-gradient(ellipse 300px 100px at 88% 12%,rgba(255,255,255,.7),transparent 70%),
+  radial-gradient(ellipse 380px 130px at 50% 104%,rgba(255,255,255,.9),transparent 70%),
+  radial-gradient(ellipse 260px 90px at 96% 62%,rgba(255,255,255,.55),transparent 70%),
+  linear-gradient(180deg,#5fc3ee 0%,#8fd9f2 26%,#b5ecdd 58%,#d9f7e8 100%) fixed}
+html[data-theme=anime] .fab-main::before{content:"";width:26px;height:26px;flex:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M12 4v16M4 12h16'/%3E%3C/svg%3E") center/contain no-repeat;
+  transition:transform .25s}
 </style>
 <link rel="stylesheet" href="fonts/iansui.css">
 </head>

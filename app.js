@@ -1,5 +1,5 @@
 'use strict';
-const VERSION = '1.49.0';
+const VERSION = '1.50.0';
 
 /* ── 預設分類（跟轉換腳本同一套 ID，匯入時會對上）── */
 const DEFAULT_TREE = {
@@ -211,7 +211,7 @@ const SDECO_POS = [['right', -4, 3], ['left', -5, 33], ['right', -5, 50], ['left
 let curSeason = '';
 function applySeason(date) {
   const s = seasonOf(date);
-  animeSetSeason(s);
+  animeSetSeason(animeOutfit(date));
   if (s === curSeason) return;
   curSeason = s;
   document.documentElement.dataset.season = s;
@@ -2060,7 +2060,20 @@ const ANIME_GIRLS = {
   reze:   { name: '蕾潔',   greet: '今天也要記好喔～' },
   miku:   { name: '初音',   greet: '記帳也要有節奏♪' },
 };
-const ANIME_SEASON_LINE = { spring: '春天也要記帳喔', summer: '夏天也要記帳喔', autumn: '秋天也要記帳喔', winter: '冬天也要記帳喔' };
+const ANIME_SEASON_LINE = { spring: '春天也要記帳喔', summer: '夏天也要記帳喔', autumn: '秋天也要記帳喔', winter: '冬天也要記帳喔',
+  christmas: '聖誕快樂！', newyear: '新年快樂！', halloween: '不給糖就搗蛋', valentine: '巧克力記帳了嗎', pajama: '該睡了，明天再記' };
+/* 服裝優先序：睡衣(22:00-07:00 現在時間) > 節日(看的日期) > 四季 */
+function animeOutfit(date) {
+  const h = new Date().getHours();
+  if (h >= 22 || h < 7) return 'pajama';
+  const md = date.slice(5, 10);
+  if (md === '12-24' || md === '12-25') return 'christmas';
+  if (md === '01-01') return 'newyear';
+  if (md === '10-31') return 'halloween';
+  if (md === '02-14') return 'valentine';
+  return seasonOf(date);
+}
+setInterval(() => { if (typeof S !== 'undefined' && S.date) animeSetSeason(animeOutfit(S.date)); }, 60000);
 /* 分類 → 女角＋台詞（以小類名為主、大類名為輔，未對映隨機） */
 const ANIME_CAT = {
   '正餐': ['marin', '吃飽才有力氣！'], '飲料咖啡': ['reze', '咖啡又一杯？記好喔～'],
@@ -2177,7 +2190,7 @@ async function animeCatPop(subId) {
 async function animePageGirl(sel, period) {
   if (!animeOn()) return;
   const host = $(sel); if (!host) return;
-  const season = seasonOf((period && period.length === 7 ? period : today().slice(0, 7)) + '-15');
+  const season = animeSeason || seasonOf((period && period.length === 7 ? period : today().slice(0, 7)) + '-15');
   const assets = await animeLoad(season);
   if (!assets || !animeOn() || !document.contains(host)) return;
   let el = host.querySelector('.anime-page-girl');
@@ -2213,7 +2226,7 @@ function applyTheme(t) {
   if (lm && dm) {
     lm.media = t === 'auto' ? '(prefers-color-scheme: light)' : 'all';
     dm.media = t === 'auto' ? '(prefers-color-scheme: dark)' : 'not all';
-    if (t === 'dark') { lm.content = '#111716'; } else if (t === 'anime') { lm.content = '#a8ddf2'; } else { lm.content = '#eaf1ee'; }
+    if (t === 'dark') { lm.content = '#111716'; } else if (t === 'anime') { lm.content = '#5fc3ee'; } else { lm.content = '#eaf1ee'; }
   }
   document.querySelectorAll('#themeSeg button').forEach((b) => b.classList.toggle('on', b.dataset.t === t));
   animeOnTheme(t);

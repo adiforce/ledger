@@ -1,5 +1,5 @@
 'use strict';
-const VERSION = '1.44.0';
+const VERSION = '1.46.0';
 
 /* ── 預設分類（跟轉換腳本同一套 ID，匯入時會對上）── */
 const DEFAULT_TREE = {
@@ -2082,10 +2082,8 @@ const ANIME_CAT = {
 const ANIME_ROOT = { '餐飲': 'marin', '交通': 'nami', '居住': 'frieren', '帳單': 'frieren', '購物': 'marin',
   '娛樂': 'miku', '醫療保險': 'bocchi', '人情': 'kana', '皓皓': 'marin', '寵物': 'cat', '其他': 'bocchi', '收入': 'nami' };
 let animeSeason = '', animeGirl = '', animePopTimer = 0;
-/* 角色表格子切掉左側身體的素材：左右翻轉，讓切邊出畫面右側、自然輪廓朝左 */
-const ANIME_FLIP = { spring:['bocchi','nami','kana','reze'],
-  summer:['marin','maomao','frieren','nami','kana','reze'],
-  autumn:['marin','bocchi','nami','reze','miku'], winter:['maomao','bocchi','reze'] };
+/* v10：32 張素材已 outpaint 補齊兩側身體，不再需要翻轉藏切邊 */
+const ANIME_FLIP = {};
 function animeFlip(img, season, who) {
   img.classList.toggle('anime-flip', (ANIME_FLIP[season] || []).includes(who));
 }

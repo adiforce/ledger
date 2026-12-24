@@ -1,5 +1,5 @@
 'use strict';
-const VERSION = '1.36.0';
+const VERSION = '1.44.0';
 
 /* ── 預設分類（跟轉換腳本同一套 ID，匯入時會對上）── */
 const DEFAULT_TREE = {
@@ -80,10 +80,77 @@ function catLook(rootId) {
   const [n, h] = CAT_LOOK[rid] || ['tag', '#64748b'];
   return [hd(n, h), h];
 }
-function catIcon(rootId, size = '') {
+function catIcon(rootId, size = '', subId = '') {
   const [e, h] = catLook(rootId);
-  return `<span class="ic${size ? ' ' + size : ''}" style="background:${h}26" aria-hidden="true">${e}</span>`;
+  const sub = subId ? S.catById.get(subId) : null;
+  const ai = animeIconFor(sub || S.catById.get(rootId));
+  return `<span class="ic${size ? ' ' + size : ''}" style="background:${h}26" aria-hidden="true">${e}${ai}</span>`;
 }
+/* ── 動漫主題專屬分類圖示：扁平插畫 SVG，每小類一顆（照 v8 樣本風格）── */
+const AI_S = 'stroke-linecap="round" stroke-linejoin="round"';
+const ANIME_ICON = {
+  '正餐': '<path d="M7 22h34c0 9-7 15-17 15S7 31 7 22Z" fill="#0e9488"/><path d="M7 22h34" stroke="#0b7a6e" stroke-width="3" ' + AI_S + '/><path d="M18 40h12" stroke="#0b7a6e" stroke-width="3" ' + AI_S + '/><path d="M27 20 40 6M33 21 44 10" stroke="#17323e" stroke-width="3" ' + AI_S + '/><path d="M16 17c-2-3 2-4 0-7M24 17c-2-3 2-4 0-7" fill="none" stroke="#5ec8bd" stroke-width="2.6" ' + AI_S + '/>',
+  '飲料咖啡': '<path d="M10 16h24v8c0 7-5 12-12 12S10 31 10 24Z" fill="#fff" stroke="#0b7a6e" stroke-width="2.6"/><ellipse cx="22" cy="16" rx="12" ry="3.4" fill="#6b4423"/><path d="M34 19h3a6 6 0 0 1 0 12h-4" fill="none" stroke="#0b7a6e" stroke-width="2.8"/><path d="M8 41h30" stroke="#0b7a6e" stroke-width="3" ' + AI_S + '/><path d="M17 11c-2-2.6 2-3.6 0-6M25 11c-2-2.6 2-3.6 0-6" fill="none" stroke="#5ec8bd" stroke-width="2.4" ' + AI_S + '/>',
+  '零食甜點': '<path d="M13 24h22l-3 16H16Z" fill="#f472b6"/><path d="M18 26l1.6 12M24 26v12M30 26l-1.6 12" stroke="#ec4899" stroke-width="2.4" ' + AI_S + '/><path d="M12 24c-3-1-3-6 0-7-1-4 3-7 6-5 1-4 8-4 10 0 4-1 8 2 7 5 3 1 3 6 0 7Z" fill="#fbcfe8"/><circle cx="24" cy="8" r="3.6" fill="#e11d48"/><path d="M24 5c1-2 3-3 5-3" fill="none" stroke="#16a34a" stroke-width="2.2" ' + AI_S + '/>',
+  '水果': '<path d="M24 15c-8-6-18 1-16 11 1.6 8 8 15 12 15 1.6 0 2.4-.8 4-.8s2.4.8 4 .8c4 0 10.4-7 12-15 2-10-8-17-16-11Z" fill="#ef4444"/><path d="M24 15c0-4 2-7 5-9" fill="none" stroke="#92400e" stroke-width="3" ' + AI_S + '/><path d="M29 6c5-2 9 0 10 0-1 5-5 8-10 7Z" fill="#22c55e"/><ellipse cx="16" cy="24" rx="3" ry="5" fill="#fca5a5" opacity=".8" transform="rotate(-18 16 24)"/>',
+  '食材': '<path d="M8 20h32l-4 19H12Z" fill="#0e9488"/><path d="M8 20h32" stroke="#0b7a6e" stroke-width="3" ' + AI_S + '/><path d="M17 20l7-11 7 11" fill="none" stroke="#0b7a6e" stroke-width="3.4" ' + AI_S + '/><path d="M16 27v7M24 27v7M32 27v7" stroke="#99f6e4" stroke-width="3" ' + AI_S + '/><rect x="19" y="31" width="10" height="4" rx="2" fill="#fbbf24"/>',
+  '油費': '<rect x="10" y="7" width="19" height="34" rx="3" fill="#f59e0b"/><rect x="14" y="12" width="11" height="10" rx="2" fill="#fff7ed"/><path d="M29 15l7 5v13a4 4 0 0 1-8 0v-6" fill="none" stroke="#b45309" stroke-width="3.4" ' + AI_S + '/><path d="M36 20l3-4" stroke="#b45309" stroke-width="3.4" ' + AI_S + '/><path d="M14 30h11M14 35h7" stroke="#fff7ed" stroke-width="3" ' + AI_S + '/>',
+  '停車費': '<rect x="8" y="6" width="32" height="36" rx="7" fill="#2563eb"/><text x="24" y="35" font-size="26" font-weight="800" fill="#fff" text-anchor="middle" font-family="inherit">P</text>',
+  '維修保養': '<path d="M31 6a10 10 0 0 0-9 14L8 34a6 6 0 0 0 8 8l14-14a10 10 0 0 0 12-12l-8 8-7-2-2-7Z" fill="#64748b"/><circle cx="13" cy="37" r="2.6" fill="#e2e8f0"/>',
+  '大眾運輸': '<rect x="9" y="6" width="30" height="28" rx="6" fill="#0ea5e9"/><rect x="14" y="12" width="20" height="10" rx="2" fill="#e0f2fe"/><circle cx="17" cy="28" r="2.6" fill="#fef08a"/><circle cx="31" cy="28" r="2.6" fill="#fef08a"/><path d="M14 38l-3 6M34 38l3 6M18 41h12" stroke="#0369a1" stroke-width="3" ' + AI_S + '/>',
+  '機票': '<path d="M42 24 12 38l4-11-9-3 5-5 8 2 6-13 5 2-2 12 11 2Z" fill="#38bdf8"/><path d="M20 27l22-3" stroke="#0369a1" stroke-width="2.4" ' + AI_S + '/>',
+  '車貸': '<path d="M7 32l4-13c1-3 3-4 6-4h14c3 0 5 1 7 4l4 13v7h-6v-4H12v4H7Z" fill="#0e9488"/><rect x="16" y="19" width="16" height="7" rx="2" fill="#ccfbf1"/><circle cx="15" cy="36" r="4" fill="#17323e"/><circle cx="34" cy="36" r="4" fill="#17323e"/><circle cx="38" cy="11" r="7" fill="#fbbf24"/><text x="38" y="15.5" font-size="10" font-weight="800" fill="#92400e" text-anchor="middle">$</text>',
+  '房貸': '<path d="M6 22 24 7l18 15" fill="none" stroke="#7c3aed" stroke-width="5" ' + AI_S + '/><path d="M12 20v20h24V20" fill="#ddd6fe"/><rect x="20" y="28" width="8" height="12" rx="1.5" fill="#7c3aed"/><circle cx="38" cy="36" r="7" fill="#fbbf24"/><text x="38" y="40.5" font-size="10" font-weight="800" fill="#92400e" text-anchor="middle">$</text>',
+  '管理費': '<rect x="13" y="6" width="22" height="36" rx="2" fill="#818cf8"/><path d="M19 13h4M26 13h4M19 20h4M26 20h4M19 27h4M26 27h4" stroke="#e0e7ff" stroke-width="3" ' + AI_S + '/><rect x="21" y="34" width="6" height="8" fill="#4338ca"/><path d="M8 42h32" stroke="#4338ca" stroke-width="3" ' + AI_S + '/>',
+  '家具家用': '<path d="M11 24V15a5 5 0 0 1 5-5h16a5 5 0 0 1 5 5v9" fill="#f59e0b"/><path d="M6 28a5 5 0 0 1 10 0v3h16v-3a5 5 0 0 1 10 0v8H6Z" fill="#fbbf24"/><path d="M11 40v3M37 40v3" stroke="#b45309" stroke-width="3" ' + AI_S + '/>',
+  '稅費': '<path d="M13 5h17l6 7v31H13Z" fill="#fff" stroke="#0b7a6e" stroke-width="2.6"/><path d="M30 5v7h6" fill="#ccfbf1"/><text x="24" y="33" font-size="17" font-weight="800" fill="#0b7a6e" text-anchor="middle">%</text>',
+  '水電瓦斯': '<path d="M16 5c6 8 10 13 10 19a10 10 0 1 1-20 0c0-6 4-11 10-19Z" fill="#38bdf8"/><path d="M36 6 28 22h6l-3 13 11-17h-7Z" fill="#facc15"/>',
+  '電話網路': '<rect x="15" y="4" width="18" height="40" rx="4" fill="#17323e"/><rect x="18" y="9" width="12" height="27" rx="1.5" fill="#a5f3fc"/><path d="M20 17a6 6 0 0 1 8 0M17.5 13.5a10 10 0 0 1 13 0" fill="none" stroke="#0b7a6e" stroke-width="2.4" ' + AI_S + '/><circle cx="24" cy="21" r="1.8" fill="#0b7a6e"/><circle cx="24" cy="40" r="1.8" fill="#5eead4"/>',
+  '3C': '<rect x="8" y="12" width="32" height="24" rx="4" fill="#334155"/><rect x="12" y="16" width="24" height="16" rx="2" fill="#7dd3fc"/><path d="M18 42h12M24 36v6" stroke="#334155" stroke-width="3.4" ' + AI_S + '/>',
+  '服飾': '<path d="M17 7 6 15l6 7 4-3v22h16V19l4 3 6-7-11-8a7 7 0 0 1-14 0Z" fill="#f472b6"/><path d="M17 7a7 7 0 0 0 14 0" fill="none" stroke="#db2777" stroke-width="2.6"/>',
+  '美容美髮': '<rect x="19" y="20" width="10" height="22" rx="2" fill="#17323e"/><rect x="19" y="26" width="10" height="5" fill="#fbbf24"/><path d="M21 20V10c0-3 6-5 6-2v12Z" fill="#e11d48"/>',
+  '書籍': '<path d="M12 6h24v36H14a4 4 0 0 1-4-4V10a4 4 0 0 1 2-4Z" fill="#0ea5e9"/><path d="M12 6v32a4 4 0 0 0 4 4" fill="none" stroke="#0369a1" stroke-width="3"/><path d="M18 15h12M18 21h9" stroke="#e0f2fe" stroke-width="3" ' + AI_S + '/><path d="M30 6v10l-3.5-3L23 16V6Z" fill="#f472b6"/>',
+  '日用雜貨': '<path d="M10 16h28l-3 26H13Z" fill="#fbbf24"/><path d="M17 16v-3a7 7 0 0 1 14 0v3" fill="none" stroke="#b45309" stroke-width="3.4"/><circle cx="19" cy="27" r="2.2" fill="#fff7ed"/><circle cx="29" cy="27" r="2.2" fill="#fff7ed"/><path d="M19 34c3 2 7 2 10 0" fill="none" stroke="#fff7ed" stroke-width="2.6" ' + AI_S + '/>',
+  '玩樂': '<path d="M12 16h24a9 9 0 0 1 9 11c0 6-5 9-9 6l-4-4H16l-4 4c-4 3-9 0-9-6a9 9 0 0 1 9-11Z" fill="#22c55e"/><path d="M14 22v8M10 26h8" stroke="#fff" stroke-width="3.2" ' + AI_S + '/><circle cx="33" cy="23" r="2.2" fill="#fef08a"/><circle cx="38" cy="28" r="2.2" fill="#fda4af"/>',
+  '夾娃娃': '<path d="M24 4v10M24 14l-9 10M24 14l9 10M24 14v12" stroke="#64748b" stroke-width="3.4" ' + AI_S + '/><circle cx="24" cy="35" r="9" fill="#f9a8d4"/><circle cx="18" cy="29" r="3.4" fill="#f9a8d4"/><circle cx="30" cy="29" r="3.4" fill="#f9a8d4"/><circle cx="21" cy="34" r="1.4" fill="#17323e"/><circle cx="27" cy="34" r="1.4" fill="#17323e"/><ellipse cx="24" cy="38" rx="2.4" ry="1.8" fill="#f472b6"/>',
+  '運動': '<circle cx="24" cy="24" r="18" fill="#fb923c"/><path d="M6 24h36M24 6c7 6 7 30 0 36M24 6c-7 6-7 30 0 36" fill="none" stroke="#9a3412" stroke-width="2.4"/>',
+  '旅遊': '<rect x="9" y="15" width="30" height="26" rx="5" fill="#38bdf8"/><path d="M18 15v-3a6 6 0 0 1 12 0v3" fill="none" stroke="#0369a1" stroke-width="3.4"/><path d="M9 26h30" stroke="#0369a1" stroke-width="3"/><rect x="20" y="23" width="8" height="6" rx="1.5" fill="#fbbf24"/>',
+  '醫療': '<rect x="7" y="14" width="34" height="26" rx="5" fill="#fff" stroke="#e11d48" stroke-width="2.8"/><path d="M18 14v-3a6 6 0 0 1 12 0v3" fill="none" stroke="#e11d48" stroke-width="3.2"/><path d="M24 20v14M17 27h14" stroke="#e11d48" stroke-width="5" ' + AI_S + '/>',
+  '保險': '<path d="M24 4l16 6v12c0 11-7 18-16 22C15 40 8 33 8 22V10Z" fill="#14b8a6"/><path d="M16 24l6 6 11-12" fill="none" stroke="#fff" stroke-width="4.4" ' + AI_S + '/>',
+  '保健食品': '<rect x="15" y="14" width="18" height="29" rx="4" fill="#f59e0b"/><rect x="18" y="6" width="12" height="8" rx="2" fill="#92400e"/><rect x="18" y="23" width="12" height="13" rx="2" fill="#fff7ed"/><path d="M24 26v7M20.5 29.5h7" stroke="#16a34a" stroke-width="3" ' + AI_S + '/>',
+  '送禮': '<rect x="8" y="19" width="32" height="23" rx="2" fill="#ef4444"/><rect x="6" y="12" width="36" height="8" rx="2" fill="#f87171"/><path d="M24 12v30" stroke="#fde68a" stroke-width="5"/><path d="M24 12c-8 0-10-8-5-9 4-.8 5 5 5 9Zm0 0c8 0 10-8 5-9-4-.8-5 5-5 9Z" fill="#fbbf24"/>',
+  '皓皓': '<circle cx="24" cy="25" r="16" fill="#fde68a"/><path d="M14 16c3-7 17-7 20 0-6-3-14-3-20 0Z" fill="#92400e"/><circle cx="18" cy="25" r="1.9" fill="#17323e"/><circle cx="30" cy="25" r="1.9" fill="#17323e"/><path d="M19 31c3 3 7 3 10 0" fill="none" stroke="#17323e" stroke-width="2.6" ' + AI_S + '/><circle cx="14" cy="30" r="2.6" fill="#fda4af"/><circle cx="34" cy="30" r="2.6" fill="#fda4af"/>',
+  '貓': '<path d="M11 18 8 6l11 6h10l11-6-3 12c3 3 4 6 4 10 0 9-8 15-17 15S7 37 7 28c0-4 1-7 4-10Z" fill="#fb923c"/><path d="M17 14l2 4M24 13v5M31 14l-2 4" stroke="#c2410c" stroke-width="2.4" ' + AI_S + '/><circle cx="17" cy="27" r="2.2" fill="#17323e"/><circle cx="31" cy="27" r="2.2" fill="#17323e"/><path d="M22 33h4l-2 2.4Z" fill="#f472b6"/><path d="M5 31l8 1M6 37l7-2M43 31l-8 1M42 37l-7-2" stroke="#fdba74" stroke-width="2.2" ' + AI_S + '/>',
+  '其他': '<path d="M8 17 24 9l16 8v18L24 43 8 35Z" fill="#94a3b8"/><path d="M8 17l16 8 16-8M24 25v18" fill="none" stroke="#64748b" stroke-width="2.8"/>',
+  '薪水': '<path d="M17 13c-7 5-10 11-10 17a17 12 0 0 0 34 0c0-6-3-12-10-17Z" fill="#fbbf24"/><path d="M17 13h14l-3-7H20Z" fill="#f59e0b"/><text x="24" y="37" font-size="16" font-weight="800" fill="#92400e" text-anchor="middle">$</text>',
+  '拍賣': '<path d="M28 6l14 14-6 6L22 12Z" fill="#b45309"/><path d="M22 12l14 14M18 26l-9 9a4 4 0 0 0 6 6l9-9" fill="none" stroke="#92400e" stroke-width="5" ' + AI_S + '/><path d="M6 44h20" stroke="#64748b" stroke-width="3.4" ' + AI_S + '/>',
+  '發票中獎': '<path d="M13 5h22v38l-4-3-3.5 3-3.5-3-3.5 3L17 40l-4 3Z" fill="#fff" stroke="#0b7a6e" stroke-width="2.6"/><path d="M18 14h12M18 20h12M18 26h7" stroke="#5ec8bd" stroke-width="3" ' + AI_S + '/><circle cx="32" cy="32" r="6" fill="#fbbf24"/><text x="32" y="36" font-size="9" font-weight="800" fill="#92400e" text-anchor="middle">$</text>',
+  '股票': '<path d="M7 7v34h35" fill="none" stroke="#64748b" stroke-width="3.4" ' + AI_S + '/><path d="M13 33l8-9 6 5 11-14" fill="none" stroke="#16a34a" stroke-width="4.4" ' + AI_S + '/><path d="M31 14h8v8" fill="none" stroke="#16a34a" stroke-width="4" ' + AI_S + '/>',
+  '其他收入': '<circle cx="24" cy="24" r="17" fill="#fbbf24"/><circle cx="24" cy="24" r="13" fill="none" stroke="#f59e0b" stroke-width="2.6"/><text x="24" y="31" font-size="17" font-weight="800" fill="#92400e" text-anchor="middle">$</text>',
+  '更多': '<circle cx="11" cy="24" r="4" fill="#0b7a6e"/><circle cx="24" cy="24" r="4" fill="#0b7a6e"/><circle cx="37" cy="24" r="4" fill="#0b7a6e"/>',
+  '餐飲': null, '交通': null, '居住': null, '帳單': null, '購物': null, '娛樂': null, '醫療保險': null, '人情': null, '寵物': null, '收入': null,
+};
+ANIME_ICON['餐飲'] = ANIME_ICON['正餐'];
+ANIME_ICON['交通'] = '<path d="M7 32l4-13c1-3 3-4 6-4h14c3 0 5 1 7 4l4 13v7h-6v-4H12v4H7Z" fill="#3b82f6"/><rect x="16" y="19" width="16" height="7" rx="2" fill="#dbeafe"/><circle cx="15" cy="36" r="4" fill="#17323e"/><circle cx="34" cy="36" r="4" fill="#17323e"/>';
+ANIME_ICON['居住'] = '<path d="M6 22 24 7l18 15" fill="none" stroke="#7c3aed" stroke-width="5" ' + AI_S + '/><path d="M12 20v20h24V20" fill="#ddd6fe"/><rect x="20" y="28" width="8" height="12" rx="1.5" fill="#7c3aed"/>';
+ANIME_ICON['帳單'] = '<path d="M24 4a13 13 0 0 1 7 24l2 6H15l2-6A13 13 0 0 1 24 4Z" fill="#facc15"/><path d="M19 40h10" stroke="#a16207" stroke-width="3.4" ' + AI_S + '/><path d="M20 27l2-8 3 5 3-5 2 8" fill="none" stroke="#a16207" stroke-width="2.4" ' + AI_S + '/>';
+ANIME_ICON['購物'] = ANIME_ICON['日用雜貨'];
+ANIME_ICON['娛樂'] = ANIME_ICON['玩樂'];
+ANIME_ICON['醫療保險'] = ANIME_ICON['保險'];
+ANIME_ICON['人情'] = ANIME_ICON['送禮'];
+ANIME_ICON['寵物'] = ANIME_ICON['貓'];
+ANIME_ICON['收入'] = ANIME_ICON['薪水'];
+function animeIcon(name) {
+  const inner = ANIME_ICON[name] || ANIME_ICON['其他'];
+  return `<span class="ai-wrap" aria-hidden="true"><svg class="ai" viewBox="0 0 48 48">${inner}</svg></span>`;
+}
+function animeIconFor(cat) {
+  if (!cat) return animeIcon('其他');
+  if (ANIME_ICON[cat.name]) return animeIcon(cat.name);
+  const root = cat.parentId ? catName(cat.parentId) : '';
+  return animeIcon(ANIME_ICON[root] ? root : '其他');
+}
+
 
 /* ── 四季：依記一筆的日期換底色、日期卡插圖與邊角點綴（春3-5、夏6-8、秋9-11、冬12-2）── */
 function seasonOf(date) {
@@ -144,6 +211,7 @@ const SDECO_POS = [['right', -4, 3], ['left', -5, 33], ['right', -5, 50], ['left
 let curSeason = '';
 function applySeason(date) {
   const s = seasonOf(date);
+  animeSetSeason(s);
   if (s === curSeason) return;
   curSeason = s;
   document.documentElement.dataset.season = s;
@@ -358,11 +426,11 @@ function renderPicked() {
   if (!$('#picked')) return;
   const c = S.catById.get(S.subId);
   $('#picked').innerHTML = c
-    ? `${catIcon(c.parentId)}<span class="pt">${c.parentId && catName(c.parentId) !== c.name ? `<small>${esc(catName(c.parentId))}</small>` : ''}<b>${esc(c.name)}</b></span>`
+    ? `${catIcon(c.parentId, '', c.id)}<span class="pt">${c.parentId && catName(c.parentId) !== c.name ? `<small>${esc(catName(c.parentId))}</small>` : ''}<b>${esc(c.name)}</b></span>`
     : '<span class="pt"><small>分類</small><b>請選擇</b></span>';
 }
 function renderTypeToggle() {
-  $('#typeToggle').innerHTML = `<span data-t="expense" class="${S.type === 'expense' ? 'on' : ''}">支出</span><span data-t="income" class="${S.type === 'income' ? 'on inc' : ''}">收入</span>`;
+  $('#typeToggle').innerHTML = `<span data-t="expense" class="${S.type === 'expense' ? 'on' : ''}">支出<i class="tg-arrow">↓</i></span><span data-t="income" class="${S.type === 'income' ? 'on inc' : ''}">收入<i class="tg-arrow">↑</i></span>`;
 }
 const addDays = (s, n) => { const t = new Date(s + 'T00:00:00'); t.setDate(t.getDate() + n); return ymd(t); };
 function heroInfo(date) {
@@ -414,7 +482,7 @@ function chip(id, on, withParent = true) {
   if (!c) return '';
   const parent = c.parentId ? catName(c.parentId) : '';
   const showParent = withParent && parent && parent !== c.name;
-  return `<button class="chip${on ? ' on' : ''}" data-sub="${esc(id)}"><span class="e">${catLook(c.parentId || c.id)[0]}</span>${esc(c.name)}${showParent ? `<small>${esc(parent)}</small>` : ''}</button>`;
+  return `<button class="chip${on ? ' on' : ''}" data-sub="${esc(id)}"><span class="e">${catLook(c.parentId || c.id)[0]}${animeIconFor(c)}</span>${esc(c.name)}${showParent ? `<small>${esc(parent)}</small>` : ''}</button>`;
 }
 function renderCats() {
   const freq = S.freq[S.type].slice();
@@ -423,15 +491,15 @@ function renderCats() {
   if (S.subId && !shown.includes(S.subId) && S.catById.get(S.subId)?.type === S.type) shown[6] = S.subId;
   $('#freqCats').innerHTML = shown.map((id) => {
     const c = S.catById.get(id); if (!c) return '';
-    return `<button class="tile${id === S.subId ? ' on' : ''}" data-sub="${esc(id)}"><span class="e">${catLook(c.parentId || c.id)[0]}</span><span class="n">${esc(c.name)}</span></button>`;
-  }).join('') + `<button class="tile more" id="moreCats"><span class="e">${hd('more')}</span><span class="n">更多</span></button>`;
+    return `<button class="tile${id === S.subId ? ' on' : ''}" data-sub="${esc(id)}"><span class="e">${catLook(c.parentId || c.id)[0]}${animeIconFor(c)}</span><span class="n">${esc(c.name)}</span></button>`;
+  }).join('') + `<button class="tile more" id="moreCats"><span class="e">${hd('more')}${animeIcon('更多')}</span><span class="n">更多</span></button>`;
   $('#allCats').innerHTML = roots(S.type).map((r) => {
     const [e, h] = catLook(r.id);
     const subs = subsOf(r.id);
     const has = subs.some((s) => s.id === S.subId);
     return `<section class="cs${has ? ' has' : ''}" style="--h:${h}">
-      <div class="cs-h"><span class="cs-e">${e}</span><b>${esc(r.name)}</b></div>
-      <div class="cs-g">${subs.map((s) => `<button class="st${s.id === S.subId ? ' on' : ''}" data-sub="${esc(s.id)}">${esc(s.name)}</button>`).join('')}</div>
+      <div class="cs-h"><span class="cs-e">${e}${animeIconFor(r)}</span><b>${esc(r.name)}</b></div>
+      <div class="cs-g">${subs.map((s) => `<button class="st${s.id === S.subId ? ' on' : ''}" data-sub="${esc(s.id)}">${animeIconFor(s)}<span>${esc(s.name)}</span></button>`).join('')}</div>
     </section>`;
   }).join('');
 }
@@ -671,6 +739,7 @@ function renderDay() {
   const [, m, d] = S.date.split('-');
   $('#daySum').innerHTML = daySumHTML(dd);
   $('#daySum').disabled = false;
+  animeAmtToday(dd);
   $('#dayInline').innerHTML = dayListHTML(items);
   if (S.fresh) { const f = $('#dayInline .rw.fresh'); if (f) f.scrollIntoView({ block: 'nearest' }); }
   $('#pagePrev').innerHTML = sidePageHTML(addDays(S.date, -1));
@@ -686,6 +755,7 @@ function renderDay() {
     <div class="list">${items.length
       ? items.map((t) => rowHTML(t).replace('class="row"', `class="row${t.id === S.editing ? ' editing' : ''}"`)).join('')
       : '<div class="dl-empty">這天沒有紀錄，左右滑可以換天</div>'}</div>`;
+  animeDayEmpty();
 }
 
 function startEdit(id) {
@@ -760,7 +830,7 @@ function schedRowHTML(t, due) {
   const sub = catName(t.subcategoryId), root = catName(t.categoryId);
   const [y, m, d] = t.date.split('-');
   const dateTxt = `${y !== today().slice(0, 4) ? y + '/' : ''}${Number(m)}/${Number(d)}`;
-  return `<div class="ir sr">${catIcon(t.categoryId)}<div class="t" data-sedit="${esc(t.id)}">
+  return `<div class="ir sr">${catIcon(t.categoryId, '', t.subcategoryId)}<div class="t" data-sedit="${esc(t.id)}">
       <div class="c">${dateTxt}　${esc(root !== sub ? `${root} › ${sub}` : sub)}${t.repeat ? `<span class="tag">${REPEAT_LABEL[t.repeat]}</span>` : ''}</div>
       ${t.note ? `<div class="n">${esc(t.note)}</div>` : ''}</div>
     <div class="a${inc ? ' inc' : ''}">${inc ? '+' : ''}${money(t.amount)}</div>
@@ -802,7 +872,7 @@ function rowHTML(t) {
   const root = catName(t.categoryId);
   const title = root !== cname ? `${cname}` : cname;
   return `<div class="rw"><button class="del" data-del="${esc(t.id)}">刪除</button>
-    <div class="row" data-id="${esc(t.id)}">${catIcon(t.categoryId)}<div class="t"><div class="c">${esc(title)}${t.scheduled ? '<span class="tag">預定</span>' : ''}</div>
+    <div class="row" data-id="${esc(t.id)}">${catIcon(t.categoryId, '', t.subcategoryId)}<div class="t"><div class="c">${esc(title)}${t.scheduled ? '<span class="tag">預定</span>' : ''}</div>
     ${t.note ? `<div class="n">${esc(t.note)}</div>` : ''}</div>
     <div class="a${inc ? ' inc' : ''}">${inc ? '+' : ''}${money(t.amount)}</div></div></div>`;
 }
@@ -848,7 +918,8 @@ function renderList() {
   $('#sumCard').innerHTML = (q || f)
     ? `<div><small>找到</small><b>${items.length} 筆</b></div><div><small>支出合計</small><b>${money(exp)}</b></div>`
     : `<div><small>支出</small><b>${money(exp)}</b></div><div><small>收入</small><b class="inc">${money(inc)}</b></div><div><small>結餘</small><b>${money(inc - exp)}</b></div>`;
-  if (!items.length) { $('#list').innerHTML = `<div class="empty">${q ? '找不到符合的紀錄' : f ? (f.min ? `沒有 ${money(f.min)} 以上的項目` : '沒有紀錄') : '這個月還沒有紀錄'}</div>`; return; }
+  animePageGirl('#sumCard', S.month);
+  if (!items.length) { $('#list').innerHTML = `<div class="empty">${animeEmptyCat()}${q ? '找不到符合的紀錄' : f ? (f.min ? `沒有 ${money(f.min)} 以上的項目` : '沒有紀錄') : '這個月還沒有紀錄'}</div>`; return; }
   const shown = items.slice(0, S.listLimit);
   $('#list').innerHTML = groupHTML(shown, !!q) +
     (items.length > shown.length ? `<button class="more" id="moreBtn">再顯示 300 筆（還有 ${items.length - shown.length} 筆）</button>` : '');
@@ -930,7 +1001,7 @@ function openTxPop(id) {
   ];
   if (t.scheduled) rows.push(['預定', `尚未入帳・${REPEAT_LABEL[t.repeat || '']}`]);
   rows.push(['備註', t.note || '（無）']);
-  $('#tpHead').innerHTML = `${catIcon(t.categoryId)}<div class="tp-c"><b>${esc(sub)}</b><small>${esc(dayLabel(t.date))}</small></div>
+  $('#tpHead').innerHTML = `${catIcon(t.categoryId, '', t.subcategoryId)}<div class="tp-c"><b>${esc(sub)}</b><small>${esc(dayLabel(t.date))}</small></div>
     <div class="tp-a${inc ? ' inc' : ''}">${inc ? '+' : ''}${money(t.amount)}</div>`;
   popText = [rows[0][1], `${rows[2][1].replace(' ／ ', '／')}　${inc ? '收入' : '支出'} ${money(t.amount)}`,
     t.scheduled ? `（預定・${REPEAT_LABEL[t.repeat || '']}）` : '', t.note || ''].filter(Boolean).join('\n');
@@ -1181,7 +1252,7 @@ function impRowHTML(t) {
     (t.unmapped ? '<span class="tag warn">分類未對應</span>' : '') + (IMP.ignored.has(t.id) ? '<span class="tag">之前略過</span>' : '');
   const sub = catName(t.subcategoryId), root = catName(t.categoryId);
   return `<label class="ir${on ? '' : ' off'}"><input type="checkbox" data-imp="${esc(t.id)}"${on ? ' checked' : ''}>
-    ${catIcon(t.categoryId)}<div class="t"><div class="c">${esc(root !== sub ? `${root} › ${sub}` : sub)}${tags}</div><div class="n">${esc(t.note || (t.unmapped ? '舊分類：' + t.legacyCategory : ''))}</div></div>
+    ${catIcon(t.categoryId, '', t.subcategoryId)}<div class="t"><div class="c">${esc(root !== sub ? `${root} › ${sub}` : sub)}${tags}</div><div class="n">${esc(t.note || (t.unmapped ? '舊分類：' + t.legacyCategory : ''))}</div></div>
     <div class="a${inc ? ' inc' : ''}">${inc ? '+' : ''}${money(t.amount)}</div></label>`;
 }
 function renderImport() {
@@ -1522,7 +1593,7 @@ function catBarHTML(id, amt, max, total, budget, isSub) {
   const mk = budget && !isSub ? `<div class="mk" style="left:calc(${Math.min(100, budget / max * 100)}% - 1px)"></div>` : '';
   const bud = budget && !isSub
     ? `<div class="bud">${over ? `<span class="over-t">超支 ${money(amt - budget)}</span>` : `預算 ${money(budget)}，剩 ${money(budget - amt)}`}</div>` : '';
-  return `<button class="cb" data-${isSub ? 'sub' : 'root'}="${esc(id)}"><div class="l"><span>${isSub ? '' : catLook(id)[0] + ' '}${esc(catName(id))}${isSub ? '<span class="go">明細 ›</span>' : ''}</span>
+  return `<button class="cb" data-${isSub ? 'sub' : 'root'}="${esc(id)}"><div class="l"><span>${isSub ? animeIconFor(S.catById.get(id)) : catLook(id)[0] + animeIconFor(S.catById.get(id)) + ' '}${esc(catName(id))}${isSub ? '<span class="go">明細 ›</span>' : ''}</span>
     <span>${money(Math.round(amt))}<small>${total ? Math.round(amt / total * 100) : 0}%</small></span></div>
     <div class="tr"><div class="f${over ? ' over' : ''}" style="width:${w}%"></div>${mk}</div>${bud}</button>`;
 }
@@ -1561,6 +1632,7 @@ function renderStats() {
     }).join('');
   }
   renderTrend();
+  animePageGirl('#statHero', ST.period);
 }
 function openCategoryList(id, min = 0) {
   S.filter = { id, period: ST.period, min, back: { scroll: $('main').scrollTop } };   // back：回統計時還原捲動位置
@@ -1840,6 +1912,7 @@ function bind() {
     S.subId = b.dataset.sub;
     closeDrawers();
     renderCats();
+    animeCatPop(S.subId);
   };
   $('#freqCats').addEventListener('click', pickCat);
   $('#allCats').addEventListener('click', pickCat);
@@ -1976,9 +2049,177 @@ function setupMonthPop() {
   hook('#monthPick', () => ({ get: () => (S.filter && S.filter.period.length === 7 ? S.filter.period : S.month), set: (v) => { if (S.filter) S.filter.period = v; else S.month = v; S.listLimit = 300; renderList(); } }));
   hook('#statPick', () => ST.mode !== 'month' ? null : ({ get: () => ST.period, set: (v) => { ST.period = v; keepInWindow(); renderStats(); } }));
 }
-/* ── 外觀：跟隨系統／淺色／深色（存在這個瀏覽器） ── */
+
+/* ── 動漫主題：女角隨機站右上（服裝依正在看的月份季節）、選分類彈出、毛毛常駐 ── */
+const ANIME_GIRLS = {
+  marin:  { name: '海夢',   greet: '今天花了什麼？' },
+  maomao: { name: '貓貓',   greet: '帳要記清楚。' },
+  frieren:{ name: '芙莉蓮', greet: '慢慢記就好。' },
+  bocchi: { name: '小孤獨', greet: '……我陪你記。' },
+  nami:   { name: '娜美',   greet: '錢要花在刀口上！' },
+  kana:   { name: '有馬加奈', greet: '哼，好好記帳喔。' },
+  reze:   { name: '蕾潔',   greet: '今天也要記好喔～' },
+  miku:   { name: '初音',   greet: '記帳也要有節奏♪' },
+};
+const ANIME_SEASON_LINE = { spring: '春天也要記帳喔', summer: '夏天也要記帳喔', autumn: '秋天也要記帳喔', winter: '冬天也要記帳喔' };
+/* 分類 → 女角＋台詞（以小類名為主、大類名為輔，未對映隨機） */
+const ANIME_CAT = {
+  '正餐': ['marin', '吃飽才有力氣！'], '飲料咖啡': ['reze', '咖啡又一杯？記好喔～'],
+  '零食甜點': ['kana', '哼，偶爾吃甜的也不是不行'], '食材': ['maomao', '自己煮，省。'], '水果': ['maomao', '自己煮，省。'],
+  '油費': ['nami', '出門也要算成本喔'], '停車費': ['nami', '出門也要算成本喔'], '維修保養': ['nami', '出門也要算成本喔'],
+  '大眾運輸': ['nami', '出門也要算成本喔'], '機票': ['nami', '出門也要算成本喔'], '車貸': ['frieren', '慢慢繳，總會繳完的'],
+  '房貸': ['frieren', '慢慢繳，總會繳完的'], '管理費': ['frieren', '慢慢繳，總會繳完的'],
+  '家具家用': ['maomao', '買需要的就好。'], '稅費': ['frieren', '慢慢繳，總會繳完的'],
+  '水電瓦斯': ['frieren', '慢慢繳，總會繳完的'], '電話網路': ['miku', '網路費也要記♪'],
+  '3C': ['miku', '新玩具！記好喔♪'], '服飾': ['marin', '這件超可愛！'], '美容美髮': ['marin', '變漂亮也要記帳！'],
+  '書籍': ['maomao', '書不嫌多。'], '日用雜貨': ['maomao', '買需要的就好。'],
+  '玩樂': ['miku', '玩得開心，帳也要記♪'], '夾娃娃': ['miku', '夾到什麼了♪'], '運動': ['miku', '動起來♪'],
+  '旅遊': ['miku', '玩得開心，帳也要記♪'],
+  '醫療': ['bocchi', '……保重'], '保險': ['bocchi', '……保重'], '保健食品': ['bocchi', '……保重'],
+  '送禮': ['kana', '哼，送得不錯嘛'], '皓皓': ['marin', '皓皓的份記好囉！'],
+  '貓': ['cat', '喵～（毛毛的份）'], '其他': ['bocchi', '……記下來了'],
+};
+const ANIME_ROOT = { '餐飲': 'marin', '交通': 'nami', '居住': 'frieren', '帳單': 'frieren', '購物': 'marin',
+  '娛樂': 'miku', '醫療保險': 'bocchi', '人情': 'kana', '皓皓': 'marin', '寵物': 'cat', '其他': 'bocchi', '收入': 'nami' };
+let animeSeason = '', animeGirl = '', animePopTimer = 0;
+/* 角色表格子切掉左側身體的素材：左右翻轉，讓切邊出畫面右側、自然輪廓朝左 */
+const ANIME_FLIP = { spring:['bocchi','nami','kana','reze'],
+  summer:['marin','maomao','frieren','nami','kana','reze'],
+  autumn:['marin','bocchi','nami','reze','miku'], winter:['maomao','bocchi','reze'] };
+function animeFlip(img, season, who) {
+  img.classList.toggle('anime-flip', (ANIME_FLIP[season] || []).includes(who));
+}
+const animeOn = () => document.documentElement.dataset.theme === 'anime';
+function animePickGirl() {
+  const keys = Object.keys(ANIME_GIRLS);
+  let last = ''; try { last = localStorage.getItem('ledgerAnimeGirl') || ''; } catch (e) {}
+  let g = keys[Math.floor(Math.random() * keys.length)];
+  if (g === last) g = keys[(keys.indexOf(g) + 1 + Math.floor(Math.random() * (keys.length - 1))) % keys.length];
+  try { localStorage.setItem('ledgerAnimeGirl', g); } catch (e) {}
+  return g;
+}
+animeGirl = animePickGirl();
+function animeEnsureDom() {
+  if ($('#animeGirl')) return;
+  const girl = document.createElement('div');
+  girl.id = 'animeGirl'; girl.className = 'anime-el'; girl.setAttribute('aria-hidden', 'true');
+  girl.innerHTML = '<img alt=""><div class="ag-bubble"></div>';
+  $('#v-add').appendChild(girl);
+  const cat = document.createElement('div');
+  cat.id = 'animeCat'; cat.className = 'anime-el'; cat.setAttribute('aria-hidden', 'true');
+  cat.innerHTML = '<img alt="">';
+  document.body.appendChild(cat);
+  const pop = document.createElement('div');
+  pop.id = 'animePop'; pop.className = 'anime-el'; pop.setAttribute('aria-hidden', 'true');
+  pop.innerHTML = '<div class="ap-fx"></div><span class="ap-star s1">✦</span><span class="ap-star s2">✦</span><span class="ap-star s3">✦</span><span class="ap-star s4">✦</span><div class="ap-bubble"></div><img alt="">';
+  ($('.add-bottom') || document.body).appendChild(pop);
+  const label = document.createElement('div');
+  label.className = 'anime-cat-label'; label.innerHTML = '<b>選擇分類</b><button type="button">本月統計 &gt;</button>';
+  label.querySelector('button').addEventListener('click', () => switchView('v-stat'));
+  const tiles = $('#freqCats'); tiles.parentNode.insertBefore(label, tiles);
+  const today = document.createElement('div');
+  today.className = 'amt-today anime-el'; today.id = 'animeAmtToday';
+  $('.amt-row').appendChild(today);
+}
+const animeLoading = {};
+function animeLoad(season) {
+  if (window.ANIME_ASSETS && window.ANIME_ASSETS[season]) return Promise.resolve(window.ANIME_ASSETS[season]);
+  if (!animeLoading[season]) {
+    animeLoading[season] = new Promise((res) => {
+      const sc = document.createElement('script');
+      sc.src = `anime-${season}.js`;
+      sc.onload = () => res(window.ANIME_ASSETS && window.ANIME_ASSETS[season]);
+      sc.onerror = () => res(null);
+      document.head.appendChild(sc);
+    });
+  }
+  return animeLoading[season];
+}
+async function animeRefresh() {
+  if (!animeOn() || !animeSeason) return;
+  animeEnsureDom();
+  const assets = await animeLoad(animeSeason);
+  if (!assets || !animeOn()) return;
+  const g = $('#animeGirl');
+  g.querySelector('img').src = assets[animeGirl]; animeFlip(g.querySelector('img'), animeSeason, animeGirl);
+  g.querySelector('.ag-bubble').textContent = ANIME_SEASON_LINE[animeSeason];
+  $('#animeCat img').src = assets.cat;
+  animeAmtToday(dayData(S.date));
+  animeDayEmpty();
+}
+function animeSetSeason(s) {
+  if (s === animeSeason) return;
+  animeSeason = s;
+  animeRefresh();
+}
+function animeOnTheme(t) {
+  const note = $('#note');
+  if (note) note.placeholder = t === 'anime' ? '點這裡寫備註' : '✎ 點這裡寫備註（可換行）';
+  if (t === 'anime') animeRefresh();
+}
+async function animeCatPop(subId) {
+  if (!animeOn()) return;
+  const c = S.catById.get(subId); if (!c) return;
+  let who, line;
+  if (c.type === 'income') { who = 'nami'; line = '進帳！'; }
+  else if (ANIME_CAT[c.name]) { [who, line] = ANIME_CAT[c.name]; }
+  else {
+    const root = c.parentId ? catName(c.parentId) : c.name;
+    who = ANIME_ROOT[root] || Object.keys(ANIME_GIRLS)[Math.floor(Math.random() * 8)];
+    line = who === 'cat' ? '喵～' : ANIME_GIRLS[who].greet;
+  }
+  animeEnsureDom();
+  const assets = await animeLoad(animeSeason || seasonOf(S.date));
+  if (!assets || !animeOn()) return;
+  const pop = $('#animePop');
+  pop.querySelector('img').src = assets[who]; animeFlip(pop.querySelector('img'), animeSeason || seasonOf(S.date), who);
+  pop.querySelector('.ap-bubble').textContent = line;
+  pop.classList.remove('on'); void pop.offsetWidth; pop.classList.add('on');
+  clearTimeout(animePopTimer);
+  animePopTimer = setTimeout(() => pop.classList.remove('on'), 1400);
+}
+async function animePageGirl(sel, period) {
+  if (!animeOn()) return;
+  const host = $(sel); if (!host) return;
+  const season = seasonOf((period && period.length === 7 ? period : today().slice(0, 7)) + '-15');
+  const assets = await animeLoad(season);
+  if (!assets || !animeOn() || !document.contains(host)) return;
+  let el = host.querySelector('.anime-page-girl');
+  if (!el) {
+    el = document.createElement('span');
+    el.className = 'anime-page-girl anime-el'; el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = '<img alt="">';
+    host.appendChild(el);
+  }
+  el.querySelector('img').src = assets[animeGirl]; animeFlip(el.querySelector('img'), season, animeGirl);
+}
+function animeEmptyCat() {
+  if (!animeOn()) return '';
+  const assets = window.ANIME_ASSETS && window.ANIME_ASSETS[animeSeason];
+  return assets ? `<img class="anime-empty-cat" src="${assets.cat}" alt="">` : '';
+}
+function animeAmtToday(dd) {
+  const el = $('#animeAmtToday'); if (!el) return;
+  el.innerHTML = dd.items.length
+    ? `<b>${dd.md}支出</b>${money(dd.exp)}${dd.inc ? `・收入 ${money(dd.inc)}` : ''}`
+    : `<b>${dd.md}支出</b>尚未有任何紀錄`;
+}
+function animeDayEmpty() {
+  if (!animeOn()) return;
+  const assets = window.ANIME_ASSETS && window.ANIME_ASSETS[animeSeason];
+  if (!assets) return;
+  document.querySelectorAll('.di-empty').forEach((el) => {
+    if (!el.querySelector('.anime-empty-cat')) {
+      const img = document.createElement('img');
+      img.className = 'anime-empty-cat'; img.src = assets.cat; img.alt = '';
+      el.prepend(img);
+    }
+  });
+}
+
+/* ── 外觀：跟隨系統／淺色／深色／動漫（存在這個瀏覽器） ── */
 const THEME_KEY = 'ledgerTheme';
-function themePref() { try { const t = localStorage.getItem(THEME_KEY); return t === 'light' || t === 'dark' ? t : 'auto'; } catch (e) { return 'auto'; } }
+function themePref() { try { const t = localStorage.getItem(THEME_KEY); return t === 'light' || t === 'dark' || t === 'anime' ? t : 'auto'; } catch (e) { return 'auto'; } }
 function applyTheme(t) {
   const root = document.documentElement;
   if (t === 'auto') root.removeAttribute('data-theme'); else root.dataset.theme = t;
@@ -1987,9 +2228,10 @@ function applyTheme(t) {
   if (lm && dm) {
     lm.media = t === 'auto' ? '(prefers-color-scheme: light)' : 'all';
     dm.media = t === 'auto' ? '(prefers-color-scheme: dark)' : 'not all';
-    if (t === 'dark') { lm.content = '#111716'; } else { lm.content = '#eaf1ee'; }
+    if (t === 'dark') { lm.content = '#111716'; } else if (t === 'anime') { lm.content = '#a8ddf2'; } else { lm.content = '#eaf1ee'; }
   }
   document.querySelectorAll('#themeSeg button').forEach((b) => b.classList.toggle('on', b.dataset.t === t));
+  animeOnTheme(t);
 }
 function setupTheme() {
   applyTheme(themePref());

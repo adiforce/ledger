@@ -1,5 +1,5 @@
 'use strict';
-const VERSION = '1.51.0';
+const VERSION = '1.52.0';
 
 /* ── 預設分類（跟轉換腳本同一套 ID，匯入時會對上）── */
 const DEFAULT_TREE = {
@@ -2059,6 +2059,7 @@ const ANIME_GIRLS = {
   kana:   { name: '有馬加奈', greet: '哼，好好記帳喔。' },
   reze:   { name: '蕾潔',   greet: '今天也要記好喔～' },
   miku:   { name: '初音',   greet: '記帳也要有節奏♪' },
+  violet: { name: '紫羅蘭', greet: '您的帳目，我來記錄。' },
 };
 const ANIME_SEASON_LINE = { spring: '春天也要記帳喔', summer: '夏天也要記帳喔', autumn: '秋天也要記帳喔', winter: '冬天也要記帳喔',
   christmas: '聖誕快樂！', newyear: '新年快樂！', halloween: '不給糖就搗蛋', valentine: '巧克力記帳了嗎', pajama: '該睡了，明天再記' };

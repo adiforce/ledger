@@ -1,5 +1,5 @@
 'use strict';
-const VERSION = '1.47.0';
+const VERSION = '1.48.0';
 
 /* ── 預設分類（跟轉換腳本同一套 ID，匯入時會對上）── */
 const DEFAULT_TREE = {
@@ -2187,6 +2187,7 @@ async function animePageGirl(sel, period) {
     el.innerHTML = '<img alt="">';
     host.appendChild(el);
   }
+  el.dataset.girl = animeGirl;
   el.querySelector('img').src = assets[animeGirl]; animeFlip(el.querySelector('img'), season, animeGirl);
 }
 function animeEmptyCat() {

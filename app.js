@@ -1,5 +1,5 @@
 'use strict';
-const VERSION = '1.61.0';
+const VERSION = '1.62.0';
 
 /* ── 預設分類（跟轉換腳本同一套 ID，匯入時會對上）── */
 const DEFAULT_TREE = {
@@ -2105,7 +2105,7 @@ function animeFlip(img, season, who) {
    （節日版人物在圖內較小，如聖誕有馬需放大約三成；ok 版人物較大需縮小） */
 const ANIME_SCALE = {
   spring: { marin:1.03, maomao:1.12, frieren:1.02, bocchi:1.0, nami:0.95, kana:0.99, reze:0.96, miku:0.95, violet:1.01 },
-  summer: { marin:1.05, maomao:1.14, frieren:1.09, bocchi:1.06, nami:1.03, kana:1.07, reze:1.05, miku:1.14, violet:0.95 },
+  summer: { marin:1.04, maomao:1.03, frieren:1.12, bocchi:0.85, nami:1.15, kana:1.14, reze:1.0, miku:1.06, violet:0.98 },
   autumn: { marin:1.06, maomao:1.07, frieren:1.07, bocchi:1.02, nami:1.05, kana:1.02, reze:1.03, miku:0.99, violet:1.05 },
   winter: { marin:1.0, maomao:1.0, frieren:1.0, bocchi:1.0, nami:1.0, kana:1.0, reze:1.0, miku:1.0, violet:1.0 },
   christmas: { marin:1.18, maomao:1.29, frieren:1.17, bocchi:1.14, nami:1.2, kana:1.32, reze:1.26, miku:1.16, violet:1.07 },

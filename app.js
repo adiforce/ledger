@@ -1,5 +1,5 @@
 'use strict';
-const VERSION = '1.54.0';
+const VERSION = '1.55.0';
 
 /* ── 預設分類（跟轉換腳本同一套 ID，匯入時會對上）── */
 const DEFAULT_TREE = {
@@ -616,6 +616,7 @@ async function save() {
   rebuildIndexes();
   resetForm(!wasEditing);
   toast(msg);
+  animeSavePop();
   if (wasEditing) leaveEdit(); else renderAdd();
 }
 function leaveEdit() {
@@ -2151,6 +2152,7 @@ async function animeRefresh() {
   g.querySelector('img').src = assets[animeGirl]; animeFlip(g.querySelector('img'), animeSeason, animeGirl);
   g.querySelector('.ag-bubble').textContent = ANIME_SEASON_LINE[animeSeason];
   $('#animeCat img').src = assets.cat;
+  setTimeout(() => animeLoad('ok'), 800);
   animeAmtToday(dayData(S.date));
 }
 function animeSetSeason(s) {
@@ -2180,6 +2182,38 @@ async function animeCatPop(subId) {
   const pop = $('#animePop');
   pop.querySelector('img').src = assets[who]; animeFlip(pop.querySelector('img'), animeSeason || seasonOf(S.date), who);
   pop.querySelector('.ap-bubble').textContent = line;
+  pop.classList.remove('on'); void pop.offsetWidth; pop.classList.add('on');
+  clearTimeout(animePopTimer);
+  animePopTimer = setTimeout(() => pop.classList.remove('on'), 1400);
+}
+/* 存檔成功：隨機一位比OK女角跳出來說話（素材 anime-ok.js lazy 載入） */
+const ANIME_OK_LINE = {
+  marin: ['記好了！', 'OK！超棒的～', '存檔完成！'],
+  maomao: ['記好了。', '嗯，沒漏。', '存檔完成。'],
+  frieren: ['記好了喔。', '慢慢來，很好。', '存檔完成。'],
+  bocchi: ['……記、記好了', 'OK……！', '存、存檔完成'],
+  nami: ['記好了！', 'OK，錢有在管！', '存檔完成！'],
+  kana: ['哼，記好了。', 'OK啦，勉強及格。', '存檔完成，別亂花。'],
+  reze: ['記好了～', 'OK！辛苦了～', '存檔完成～'],
+  miku: ['記好了♪', 'OK！節奏完美♪', '存檔完成♪'],
+  violet: ['已為您記錄。', '存檔完成。', '帳目無誤。'],
+};
+let animeOkLast = '';
+async function animeSavePop() {
+  if (!animeOn()) return;
+  animeEnsureDom();
+  const assets = await animeLoad('ok');
+  if (!assets || !animeOn()) return;
+  const keys = Object.keys(ANIME_GIRLS).filter((k) => assets[k]);
+  if (!keys.length) return;
+  let who = keys[Math.floor(Math.random() * keys.length)];
+  if (who === animeOkLast && keys.length > 1) who = keys[(keys.indexOf(who) + 1) % keys.length];
+  animeOkLast = who;
+  const lines = ANIME_OK_LINE[who] || ['記好了！'];
+  const pop = $('#animePop');
+  pop.querySelector('img').src = assets[who];
+  pop.querySelector('img').classList.remove('anime-flip');
+  pop.querySelector('.ap-bubble').textContent = lines[Math.floor(Math.random() * lines.length)];
   pop.classList.remove('on'); void pop.offsetWidth; pop.classList.add('on');
   clearTimeout(animePopTimer);
   animePopTimer = setTimeout(() => pop.classList.remove('on'), 1400);

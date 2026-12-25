@@ -1,5 +1,5 @@
 // 改了任何檔案就把版本號 +1，手機才會抓到新版
-const CACHE = 'ledger-v1.54.0';
+const CACHE = 'ledger-v1.55.0';
 const FONT_CACHE = 'ledger-fonts-iansui';   // 字型分片用到才下載，存在獨立快取，換版不清
 const ASSETS = ['./', './index.html', './app.js', './manifest.webmanifest', './icon-180.png', './icon-512.png', './fonts/iansui.css', './lib/sql-wasm.js', './lib/sql-wasm.wasm'];
 
@@ -37,7 +37,7 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   // 動漫主題素材（anime-*.js）用到才下載、之後快取，離線也能換季
-  if (/\/anime-(spring|summer|autumn|winter)\.js$/.test(new URL(req.url).pathname)) {
+  if (/\/anime-[a-z]+\.js$/.test(new URL(req.url).pathname)) {
     e.respondWith(caches.open(CACHE).then((c) => c.match(req).then((r) => r || fetch(req).then((res) => {
       if (res.ok) c.put(req, res.clone());
       return res;

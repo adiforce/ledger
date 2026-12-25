@@ -1265,6 +1265,28 @@ html[data-theme=anime] #v-add:not(:has(.day-page.cur .day-inline .list)) .keypad
   height:22px;top:-11px;padding:0 10px;font-size:0}
 html[data-theme=anime] .keypad button:nth-child(12)::after{
   content:"重輸";font-size:11px;font-weight:600;letter-spacing:1px}
+/* v19b：收入/支出不同色系——支出維持深青綠，收入改暖橘（呼應鍵盤 5 橘）；
+   切換膠囊、金額數字、送出鍵同步換色 */
+html[data-theme=anime] .amt-row .type-toggle span.on.inc{
+  background:linear-gradient(160deg,#ffb26b,#f58a4c);color:#fff;
+  box-shadow:0 2px 8px rgba(233,120,54,.35)}
+html[data-theme=anime] .add-top .amt-row .amount.income{color:#e97836}
+html[data-theme=anime] .amount.income .ph{color:#f6c9a8}
+html[data-theme=anime] #v-add:has(.type-toggle span.on.inc) .add-bottom .keypad .ok{
+  background:linear-gradient(160deg,#ffb26b,#f58a4c);border-color:#e97836;
+  box-shadow:0 3px 10px rgba(233,120,54,.28)}
+/* v19c：右上女角再大些（192→236px，貼齊頂部右側、切邊藏螢幕外）；
+   明細再淡點（55%→40% 白），文字白暈加強保可讀 */
+html[data-theme=anime] #animeGirl,
+html[data-theme=anime] #v-add:has(.day-page.cur .day-inline .list) #animeGirl{
+  height:236px;top:4px;right:-14px}
+html[data-theme=anime] #animeGirl .ag-bubble,
+html[data-theme=anime] #v-add:has(.day-page.cur .day-inline .list) #animeGirl .ag-bubble{
+  top:16px;right:calc(100% - 84px)}
+html[data-theme=anime] .day-inline .list{background:rgba(255,255,255,.40)}
+html[data-theme=anime] .day-inline .row{
+  text-shadow:0 0 8px rgba(255,255,255,.95),0 0 3px rgba(255,255,255,.9),0 1px 2px rgba(255,255,255,.85)}
+html[data-theme=anime] .di-empty{background:rgba(255,255,255,.25)}
 </style>
 <link rel="stylesheet" href="fonts/iansui.css">
 </head>

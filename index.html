@@ -1343,6 +1343,20 @@ html[data-theme=anime] .di-empty{background:rgba(255,255,255,.05);
 html[data-theme=anime] .di-empty{background:rgba(255,255,255,.05);
   -webkit-backdrop-filter:blur(1.5px) saturate(1.08);
   backdrop-filter:blur(1.5px) saturate(1.08)}
+/* v24：版面高度釘死——Yen 真機（iOS Safari）有/無紀錄金額卡位置不同。
+   原因：明細區是 flex 項目又設 height:100%，空卡/列表卡的內容高度在 Safari
+   會回頭撐高明細區。改明細區絕對定位填滿 day-wrap，內容多寡不再影響高度；
+   金額卡與備註框也固定高度，金額卡以下座標在 0/2/10 筆完全一致 */
+html[data-theme=anime] .day-pager{min-height:0}
+html[data-theme=anime] .day-track{min-height:0}
+html[data-theme=anime] .day-page{min-height:0}
+html[data-theme=anime] .day-wrap,
+html[data-theme=anime] .day-wrap:has(.di-empty){flex:1 1 0;min-height:0;position:relative}
+html[data-theme=anime] .day-wrap .day-inline{position:absolute;inset:0;height:auto;margin:0}
+html[data-theme=anime] .day-inline .list{min-height:100%}
+html[data-theme=anime] .di-empty{height:100%}
+html[data-theme=anime] .amt-row{height:84px;flex:none}
+html[data-theme=anime] textarea.note-box{height:42px;min-height:42px}
 </style>
 <link rel="stylesheet" href="fonts/iansui.css">
 </head>

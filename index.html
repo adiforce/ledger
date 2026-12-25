@@ -1314,6 +1314,22 @@ html[data-theme=anime] #v-add:not(:has(.day-page.cur .day-inline .list)) .keypad
   width:48px;height:22px;top:-11px;padding:0}
 html[data-theme=anime] .dn.mid{position:absolute;right:70px;top:-2px;width:58px;height:24px;
   padding:0;font-size:11px;letter-spacing:1px;border-radius:999px;z-index:4}
+/* v21：金額卡微透毛玻璃（60% 白），右上女角下半身透出來不被擋；
+   明細金額白暈加重保可讀（Yen 更正），大模糊柔邊不要硬白塊；分類文字中等白暈 */
+html[data-theme=anime] .amt-row{background:rgba(255,255,255,.60);
+  -webkit-backdrop-filter:blur(4px) saturate(1.15);backdrop-filter:blur(4px) saturate(1.15)}
+html[data-theme=anime] .amt-row .pill{background:rgba(255,255,255,.75)}
+html[data-theme=anime] .amt-row .type-toggle{background:rgba(227,240,242,.75)}
+html[data-theme=anime] .day-inline .row{
+  text-shadow:0 0 7px rgba(255,255,255,.85),0 1px 3px rgba(255,255,255,.75)}
+html[data-theme=anime] .day-inline .row .a{
+  text-shadow:0 0 12px rgba(255,255,255,.98),0 0 7px rgba(255,255,255,.95),
+    0 0 3px rgba(255,255,255,.95),0 1px 4px rgba(255,255,255,.9)}
+html[data-theme=anime] .di-empty{
+  text-shadow:0 0 8px rgba(255,255,255,.9),0 1px 3px rgba(255,255,255,.8)}
+html[data-theme=anime] .day-inline .row .c{font-size:12.5px;color:var(--sub)}
+html[data-theme=anime] .day-inline .row .n{font-size:14px;color:#0d3d3a}
+html[data-theme=anime] .day-inline .row .a{font-size:18px}
 </style>
 <link rel="stylesheet" href="fonts/iansui.css">
 </head>

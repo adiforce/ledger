@@ -1216,6 +1216,55 @@ html[data-theme=anime] #v-add:has(.day-page.cur .day-inline .list) .add-bottom .
 html[data-theme=anime] .dn.mid{height:24px;padding:0 12px;font-size:12px}
 html[data-theme=anime] .dn.mid:not(:disabled){background:linear-gradient(160deg,#14b8a6,#0b7a6e);
   border-color:#0b7a6e;color:#fff;box-shadow:0 3px 10px rgba(11,122,110,.35)}
+/* v18：記帳頁上方明細微透——列表卡半透明白＋毛玻璃，右上女角身體透出來；
+   列背景透明只留卡片一層透度，文字維持深青綠可讀；空狀態卡同步微透 */
+html[data-theme=anime] .day-inline .list{background:rgba(255,255,255,.55);
+  -webkit-backdrop-filter:blur(4px) saturate(1.15);backdrop-filter:blur(4px) saturate(1.15)}
+html[data-theme=anime] .day-inline .row{background:transparent;
+  text-shadow:0 0 6px rgba(255,255,255,.85),0 1px 2px rgba(255,255,255,.7)}
+html[data-theme=anime] .di-empty{background:rgba(255,255,255,.35);
+  -webkit-backdrop-filter:blur(4px) saturate(1.15);backdrop-filter:blur(4px) saturate(1.15)}
+/* v18b：字體改細——動漫主題全站字重降一級，金額大字保留中粗 */
+html[data-theme=anime] body{font-weight:400}
+html[data-theme=anime] .dh-date{font-weight:600}
+html[data-theme=anime] .add-top .amt-row .amount{font-weight:600}
+html[data-theme=anime] .amount::before{font-weight:500}
+html[data-theme=anime] .tile{font-weight:500}
+html[data-theme=anime] .keypad button{font-weight:500}
+html[data-theme=anime] .add-bottom .keypad .ok{font-weight:600}
+html[data-theme=anime] .amt-row .type-toggle span,html[data-theme=anime] .amt-row .pill{font-weight:500}
+html[data-theme=anime] .dh-badge,html[data-theme=anime] .dn,html[data-theme=anime] .dn.mid,
+html[data-theme=anime] .keypad button:nth-child(12),
+html[data-theme=anime] #animeGirl .ag-bubble,html[data-theme=anime] #animePop .ap-bubble,
+html[data-theme=anime] .more-hint{font-weight:600}
+html[data-theme=anime] b,html[data-theme=anime] strong{font-weight:600}
+html[data-theme=anime] .hero .big,html[data-theme=anime] .month-title{font-weight:500}
+/* v18d：金額卡拿掉「今天支出」（日期卡已有）並縮小，省下高度給明細區；
+   備註框右邊笑臉拿掉；刪除鍵紅色填滿；送出鍵勾拿掉；C 藥丸改小小字「重輸」 */
+html[data-theme=anime] #animeAmtToday{display:none}
+html[data-theme=anime] .amt-row,
+html[data-theme=anime] #v-add:has(.day-page.cur .day-inline .list) .amt-row,
+html[data-theme=anime] #v-add:not(:has(.day-page.cur .day-inline .list)) .amt-row{
+  grid-template-areas:"tog . pill" "amt amt amt";min-height:0;padding:5px 14px 6px;row-gap:0}
+html[data-theme=anime] .amt-row .type-toggle span{padding:3px 12px;font-size:13px}
+html[data-theme=anime] .amt-row .pill{padding:4px 11px 4px 27px;font-size:13px}
+html[data-theme=anime] .add-top .amt-row .amount,
+html[data-theme=anime] #v-add:has(.day-page.cur .day-inline .list) .add-top .amt-row .amount{font-size:38px;line-height:1}
+html[data-theme=anime] .amount::before{font-size:20px}
+html[data-theme=anime] .note-wrap::after{content:none}
+html[data-theme=anime] textarea.note-box{padding-right:14px}
+html[data-theme=anime] .add-bottom .keypad button:nth-child(4){
+  background:linear-gradient(160deg,#f26d5b,#e0442e);border:2px solid #d63a28;color:#fff;
+  box-shadow:0 3px 10px rgba(224,68,46,.28)}
+html[data-theme=anime] .add-bottom .keypad button:nth-child(4):active{
+  background:linear-gradient(160deg,#e5573f,#c93320);border-color:#b92e1c}
+html[data-theme=anime] .add-bottom .keypad .ok::after{content:none}
+html[data-theme=anime] .keypad button:nth-child(12),
+html[data-theme=anime] #v-add:has(.day-page.cur .day-inline .list) .keypad button:nth-child(12),
+html[data-theme=anime] #v-add:not(:has(.day-page.cur .day-inline .list)) .keypad button:nth-child(12){
+  height:22px;top:-11px;padding:0 10px;font-size:0}
+html[data-theme=anime] .keypad button:nth-child(12)::after{
+  content:"重輸";font-size:11px;font-weight:600;letter-spacing:1px}
 </style>
 <link rel="stylesheet" href="fonts/iansui.css">
 </head>

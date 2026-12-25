@@ -1,5 +1,5 @@
 'use strict';
-const VERSION = '1.55.0';
+const VERSION = '1.56.0';
 
 /* ── 預設分類（跟轉換腳本同一套 ID，匯入時會對上）── */
 const DEFAULT_TREE = {
@@ -2101,6 +2101,25 @@ const ANIME_FLIP = {};
 function animeFlip(img, season, who) {
   img.classList.toggle('anime-flip', (ANIME_FLIP[season] || []).includes(who));
 }
+/* v20：女角大小統一——量測各套素材頭寬/身寬佔比，以冬裝為基準逐套逐位校正
+   （節日版人物在圖內較小，如聖誕有馬需放大約三成；ok 版人物較大需縮小） */
+const ANIME_SCALE = {
+  spring: { marin:1.03, maomao:1.12, frieren:1.02, bocchi:1.0, nami:0.95, kana:0.99, reze:0.96, miku:0.95, violet:1.01 },
+  summer: { marin:1.05, maomao:1.14, frieren:1.09, bocchi:1.06, nami:1.03, kana:1.07, reze:1.05, miku:1.14, violet:0.95 },
+  autumn: { marin:1.06, maomao:1.07, frieren:1.07, bocchi:1.02, nami:1.05, kana:1.02, reze:1.03, miku:0.99, violet:1.05 },
+  winter: { marin:1.0, maomao:1.0, frieren:1.0, bocchi:1.0, nami:1.0, kana:1.0, reze:1.0, miku:1.0, violet:1.0 },
+  christmas: { marin:1.18, maomao:1.29, frieren:1.17, bocchi:1.14, nami:1.2, kana:1.32, reze:1.26, miku:1.16, violet:1.07 },
+  newyear: { marin:0.99, maomao:1.06, frieren:1.06, bocchi:0.95, nami:1.01, kana:1.08, reze:1.01, miku:0.95, violet:1.06 },
+  halloween: { marin:1.04, maomao:1.11, frieren:1.01, bocchi:0.98, nami:1.11, kana:1.17, reze:1.11, miku:1.08, violet:1.23 },
+  valentine: { marin:1.09, maomao:1.05, frieren:1.02, bocchi:0.99, nami:1.05, kana:1.04, reze:1.06, miku:1.04, violet:1.01 },
+  pajama: { marin:1.13, maomao:1.13, frieren:1.09, bocchi:0.95, nami:1.2, kana:1.05, reze:1.11, miku:1.04, violet:1.14 },
+  ok: { marin:0.86, maomao:0.88, frieren:0.85, bocchi:0.85, nami:0.88, kana:0.88, reze:0.88, miku:0.85, violet:1.01 },
+};
+function animeScale(el, season, who, varName) {
+  let s = (ANIME_SCALE[season] || {})[who] || 1;
+  if (varName === '--ap-scale') s = Math.min(s, 1.18); /* 彈出封頂，避免泡泡被金額卡蓋住 */
+  el.style.setProperty(varName, s);
+}
 const animeOn = () => document.documentElement.dataset.theme === 'anime';
 function animePickGirl() {
   const keys = Object.keys(ANIME_GIRLS);
@@ -2150,6 +2169,7 @@ async function animeRefresh() {
   if (!assets || !animeOn()) return;
   const g = $('#animeGirl');
   g.querySelector('img').src = assets[animeGirl]; animeFlip(g.querySelector('img'), animeSeason, animeGirl);
+  animeScale(g, animeSeason, animeGirl, '--ag-scale');
   g.querySelector('.ag-bubble').textContent = ANIME_SEASON_LINE[animeSeason];
   $('#animeCat img').src = assets.cat;
   setTimeout(() => animeLoad('ok'), 800);
@@ -2181,6 +2201,7 @@ async function animeCatPop(subId) {
   if (!assets || !animeOn()) return;
   const pop = $('#animePop');
   pop.querySelector('img').src = assets[who]; animeFlip(pop.querySelector('img'), animeSeason || seasonOf(S.date), who);
+  animeScale(pop, animeSeason || seasonOf(S.date), who, '--ap-scale');
   pop.querySelector('.ap-bubble').textContent = line;
   pop.classList.remove('on'); void pop.offsetWidth; pop.classList.add('on');
   clearTimeout(animePopTimer);
@@ -2213,6 +2234,7 @@ async function animeSavePop() {
   const pop = $('#animePop');
   pop.querySelector('img').src = assets[who];
   pop.querySelector('img').classList.remove('anime-flip');
+  animeScale(pop, 'ok', who, '--ap-scale');
   pop.querySelector('.ap-bubble').textContent = lines[Math.floor(Math.random() * lines.length)];
   pop.classList.remove('on'); void pop.offsetWidth; pop.classList.add('on');
   clearTimeout(animePopTimer);

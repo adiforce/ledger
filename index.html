@@ -1287,6 +1287,33 @@ html[data-theme=anime] .day-inline .list{background:rgba(255,255,255,.40)}
 html[data-theme=anime] .day-inline .row{
   text-shadow:0 0 8px rgba(255,255,255,.95),0 0 3px rgba(255,255,255,.9),0 1px 2px rgba(255,255,255,.85)}
 html[data-theme=anime] .di-empty{background:rgba(255,255,255,.25)}
+/* v20：女角大小統一——JS 依套別/角色量測校正 --ag-scale/--ap-scale（冬裝為基準）；
+   空狀態卡再透（25%→12% 白，虛線邊保留、文字加白暈保可讀） */
+html[data-theme=anime] #animeGirl,
+html[data-theme=anime] #v-add:has(.day-page.cur .day-inline .list) #animeGirl{
+  height:calc(236px * var(--ag-scale,1))}
+html[data-theme=anime] #animePop,
+html[data-theme=anime] #v-add:has(.day-page.cur .day-inline .list) #animePop{
+  height:calc(292px * var(--ap-scale,1))}
+@media (max-height:760px){
+  html[data-theme=anime] #animeGirl,
+  html[data-theme=anime] #v-add:has(.day-page.cur .day-inline .list) #animeGirl{
+    height:calc(186px * var(--ag-scale,1))}
+}
+html[data-theme=anime] #animePop .ap-bubble{top:34px}
+html[data-theme=anime] .di-empty{background:rgba(255,255,255,.12);
+  text-shadow:0 0 8px rgba(255,255,255,.95),0 1px 2px rgba(255,255,255,.85)}
+/* v20b：回今天改去重輸左邊——導覽列改零高度貼在鍵盤卡上緣（margin 吃掉一側 gap，
+   版面高度不變），回今天藥丸與重輸同高同字級、並排跨縫；在今天淡掉、別天亮起照舊 */
+html[data-theme=anime] .add-bottom .day-nav-row,
+html[data-theme=anime] #v-add:has(.day-page.cur .day-inline .list) .add-bottom .day-nav-row{
+  position:relative;left:auto;top:auto;transform:none;height:0;margin-top:-7px;z-index:4}
+html[data-theme=anime] .keypad button:nth-child(12),
+html[data-theme=anime] #v-add:has(.day-page.cur .day-inline .list) .keypad button:nth-child(12),
+html[data-theme=anime] #v-add:not(:has(.day-page.cur .day-inline .list)) .keypad button:nth-child(12){
+  width:48px;height:22px;top:-11px;padding:0}
+html[data-theme=anime] .dn.mid{position:absolute;right:70px;top:-2px;width:58px;height:24px;
+  padding:0;font-size:11px;letter-spacing:1px;border-radius:999px;z-index:4}
 </style>
 <link rel="stylesheet" href="fonts/iansui.css">
 </head>

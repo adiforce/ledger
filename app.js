@@ -1,5 +1,5 @@
 'use strict';
-const VERSION = '1.57.0';
+const VERSION = '1.58.0';
 
 /* ── 預設分類（跟轉換腳本同一套 ID，匯入時會對上）── */
 const DEFAULT_TREE = {

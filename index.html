@@ -1330,6 +1330,14 @@ html[data-theme=anime] .di-empty{
 html[data-theme=anime] .day-inline .row .c{font-size:12.5px;color:var(--sub)}
 html[data-theme=anime] .day-inline .row .n{font-size:14px;color:#0d3d3a}
 html[data-theme=anime] .day-inline .row .a{font-size:18px}
+/* v22：空狀態再更透（12%→5% 白）＋拿掉毛玻璃，右上女角清楚透出不要糊；
+   中間「這天還沒有紀錄」白暈加重保可讀，虛線邊保留 */
+html[data-theme=anime] .di-empty{background:rgba(255,255,255,.05);
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  color:#2f6b60;font-weight:500;
+  text-shadow:0 0 14px rgba(255,255,255,1),0 0 9px rgba(255,255,255,1),
+    0 0 5px rgba(255,255,255,.98),0 0 2px rgba(255,255,255,.95),
+    0 1px 3px rgba(255,255,255,.9)}
 </style>
 <link rel="stylesheet" href="fonts/iansui.css">
 </head>

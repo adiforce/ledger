@@ -1338,6 +1338,11 @@ html[data-theme=anime] .di-empty{background:rgba(255,255,255,.05);
   text-shadow:0 0 14px rgba(255,255,255,1),0 0 9px rgba(255,255,255,1),
     0 0 5px rgba(255,255,255,.98),0 0 2px rgba(255,255,255,.95),
     0 1px 3px rgba(255,255,255,.9)}
+/* v23：空狀態加回很淡的毛玻璃（blur 1.5px，不要全拿掉、也不要糊人）；
+   背景維持 5% 白，右上女角仍清楚只帶一點毛玻璃感，中間字白底維持 v22 */
+html[data-theme=anime] .di-empty{background:rgba(255,255,255,.05);
+  -webkit-backdrop-filter:blur(1.5px) saturate(1.08);
+  backdrop-filter:blur(1.5px) saturate(1.08)}
 </style>
 <link rel="stylesheet" href="fonts/iansui.css">
 </head>

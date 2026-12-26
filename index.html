@@ -1357,6 +1357,28 @@ html[data-theme=anime] .day-inline .list{min-height:100%}
 html[data-theme=anime] .di-empty{height:100%}
 html[data-theme=anime] .amt-row{height:84px;flex:none}
 html[data-theme=anime] textarea.note-box{height:42px;min-height:42px}
+/* v27b：Yen 更正「高就好不用放大」——彈出人物尺寸還原 292px 不放大，
+   只把整體位置上移（bottom 118→168px）站高一點；下緣仍藏鍵盤卡後、
+   右側切邊藏螢幕外，大小校正表 --ap-scale 保留，泡泡/速度線/星星同步還原 */
+html[data-theme=anime] #animePop,
+html[data-theme=anime] #v-add:has(.day-page.cur .day-inline .list) #animePop{
+  height:calc(292px * var(--ap-scale,1));bottom:168px}
+html[data-theme=anime] #animePop .ap-bubble{top:34px;right:calc(100% - 26px)}
+html[data-theme=anime] #animePop .ap-fx{width:360px;height:360px}
+html[data-theme=anime] #animePop .ap-star.s1{left:-38px;top:26px}
+html[data-theme=anime] #animePop .ap-star.s2{left:-14px;top:96px}
+html[data-theme=anime] #animePop .ap-star.s4{left:-52px;top:170px}
+@media (max-height:760px){
+  html[data-theme=anime] #animePop,
+  html[data-theme=anime] #v-add:has(.day-page.cur .day-inline .list) #animePop{
+    height:calc(262px * var(--ap-scale,1));bottom:140px}
+}
+/* v27c：Yen 說支出/收入金額卡 z-index 不要在彈出人物上面——彈出人物上移後
+   頭部/身體會伸到金額卡範圍，要壓在金額卡上層完整可見（分類＋存檔OK共用）。
+   #animePop z-index 2→3 與金額卡同級，DOM 順序在後（add-bottom 在 add-top 之後）
+   所以壓過金額卡；鍵盤卡同步 3→4，下半身仍藏鍵盤卡後不變 */
+html[data-theme=anime] #animePop{z-index:3}
+html[data-theme=anime] .add-bottom .keypad{z-index:4}
 </style>
 <link rel="stylesheet" href="fonts/iansui.css">
 </head>

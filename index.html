@@ -1379,6 +1379,13 @@ html[data-theme=anime] #animePop .ap-star.s4{left:-52px;top:170px}
    所以壓過金額卡；鍵盤卡同步 3→4，下半身仍藏鍵盤卡後不變 */
 html[data-theme=anime] #animePop{z-index:3}
 html[data-theme=anime] .add-bottom .keypad{z-index:4}
+/* v28：Yen 說「回今天」被擋住了——藥丸所在的 day-nav-row 與鍵盤卡同為 z4、
+   DOM 順序在鍵盤卡之前，跨縫藥丸下半被鍵盤卡蓋住（彈出人物上移後更明顯）。
+   導覽列拉到 z6，高於鍵盤卡（z4）與彈出人物（z3），回今天完整露出且可點；
+   重輸在鍵盤卡內（z4）本就在彈出人物之上，不變 */
+html[data-theme=anime] .add-bottom .day-nav-row,
+html[data-theme=anime] #v-add:has(.day-page.cur .day-inline .list) .add-bottom .day-nav-row{z-index:6}
+html[data-theme=anime] .dn.mid{z-index:6}
 </style>
 <link rel="stylesheet" href="fonts/iansui.css">
 </head>

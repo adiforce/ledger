@@ -1,5 +1,5 @@
 'use strict';
-const VERSION = '1.69.0';
+const VERSION = '1.70.0';
 
 /* ── 預設分類（跟轉換腳本同一套 ID，匯入時會對上）── */
 const DEFAULT_TREE = {
@@ -2112,7 +2112,7 @@ const ANIME_SCALE = {
   spring: { marin:1.03, maomao:1.10, frieren:0.94, bocchi:1.02, nami:0.82, kana:0.89, reze:0.90, miku:0.82, violet:0.99, alya:1.05, hina:1.24, tatsumaki:0.93, rem:1.01, luminous:1.14 },
   summer: { marin:0.91, maomao:0.98, frieren:0.90, bocchi:0.86, nami:0.96, kana:0.91, reze:1.00, miku:0.85, violet:1.06, alya:1.06, hina:1.24, tatsumaki:1.04, rem:1.02, luminous:1.01 },
   autumn: { marin:1.04, maomao:1.13, frieren:1.01, bocchi:1.03, nami:0.94, kana:0.99, reze:1.11, miku:0.86, violet:1.09, alya:1.02, hina:1.24, tatsumaki:0.94, rem:1.02, luminous:1.14 },
-  winter: { marin:1.02, maomao:1.07, frieren:0.90, bocchi:1.07, nami:0.90, kana:0.97, reze:1.04, miku:0.84, violet:1.07, alya:1.06, hina:1.19, tatsumaki:0.95, rem:1.02, luminous:1.16 },
+  winter: { marin:1.02, maomao:1.07, frieren:0.90, bocchi:1.07, nami:0.90, kana:0.97, reze:1.04, miku:0.84, violet:1.07, alya:1.06, hina:1.19, tatsumaki:0.95, rem:1.02, luminous:1.20 },
   christmas: { marin:1.14, maomao:1.28, frieren:1.09, bocchi:1.06, nami:1.04, kana:1.26, reze:1.22, miku:1.01, violet:1.18, alya:0.98, hina:1.23, tatsumaki:0.94, rem:1.02, luminous:1.09 },
   newyear: { marin:1.05, maomao:1.09, frieren:1.01, bocchi:0.91, nami:0.87, kana:1.08, reze:0.94, miku:0.83, violet:1.09, alya:1.20, hina:1.28, tatsumaki:0.98, rem:1.02, luminous:1.11 },
   halloween: { marin:1.10, maomao:1.11, frieren:0.96, bocchi:0.97, nami:0.95, kana:1.16, reze:1.10, miku:0.92, violet:1.17, alya:0.94, hina:1.30, tatsumaki:0.97, rem:0.93, luminous:1.02 },
@@ -2173,6 +2173,7 @@ async function animeRefresh() {
   const assets = await animeLoad(animeSeason);
   if (!assets || !animeOn()) return;
   const g = $('#animeGirl');
+  g.dataset.girl = animeGirl; g.dataset.season = animeSeason;
   g.querySelector('img').src = assets[animeGirl]; animeFlip(g.querySelector('img'), animeSeason, animeGirl);
   animeScale(g, animeSeason, animeGirl, '--ag-scale');
   g.querySelector('.ag-bubble').textContent = ANIME_SEASON_LINE[animeSeason];

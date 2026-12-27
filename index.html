@@ -1435,6 +1435,14 @@ html[data-theme=anime] #animeGirl[data-girl=luminous][data-season=winter] .ag-bu
 #animeGirl .ag-bubble::after,#animePop .ap-bubble::after{content:none}
 /* v37：Yen 說字也拿掉——右上女角泡泡整個不顯示；分類/存檔彈出泡泡台詞保留 */
 #animeGirl .ag-bubble{display:none}
+/* v38：隨機換右上女角小按鈕——右上角小圓鈕，白底青綠邊，不擋日期卡/金額 */
+#animeShuffle{position:absolute;top:8px;right:10px;z-index:5;width:32px;height:32px;
+  border-radius:50%;border:2px solid var(--accent);background:rgba(255,255,255,.92);
+  box-shadow:0 3px 10px rgba(11,122,110,.25);padding:6px;cursor:pointer;
+  -webkit-tap-highlight-color:transparent}
+#animeShuffle svg{width:100%;height:100%;display:block;fill:none;stroke:var(--accent);
+  stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#animeShuffle:active{transform:scale(.92);background:#e3f0f2}
 </style>
 <link rel="stylesheet" href="fonts/iansui.css">
 </head>

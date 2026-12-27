@@ -1,5 +1,5 @@
 'use strict';
-const VERSION = '1.70.0';
+const VERSION = '1.71.0';
 
 /* ── 預設分類（跟轉換腳本同一套 ID，匯入時會對上）── */
 const DEFAULT_TREE = {
@@ -2141,6 +2141,19 @@ function animeEnsureDom() {
   girl.id = 'animeGirl'; girl.className = 'anime-el'; girl.setAttribute('aria-hidden', 'true');
   girl.innerHTML = '<img alt=""><div class="ag-bubble"></div>';
   $('#v-add').appendChild(girl);
+  /* v38：隨機換右上女角小按鈕（14 位隨機、不與目前重複，服裝規則不變） */
+  const shuf = document.createElement('button');
+  shuf.id = 'animeShuffle'; shuf.className = 'anime-el'; shuf.type = 'button';
+  shuf.setAttribute('aria-label', '隨機換一位女角'); shuf.title = '隨機換一位';
+  shuf.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3.5c4.5 0 5 10 9.5 10H20"/><path d="M17 14l3 3-3 3"/><path d="M20 7h-3.5c-2.2 0-3.5 2.4-4.8 5"/><path d="M8.2 12.6C7 15 5.8 17 4 17"/><path d="M17 4l3 3-3 3"/></svg>';
+  shuf.addEventListener('click', () => {
+    const keys = Object.keys(ANIME_GIRLS).filter((k) => k !== animeGirl);
+    animeGirl = keys[Math.floor(Math.random() * keys.length)];
+    try { localStorage.setItem('ledgerAnimeGirl', animeGirl); } catch (e) {}
+    animeRefresh();
+    animePageGirl('#sumCard'); animePageGirl('#statHero');
+  });
+  $('#v-add').appendChild(shuf);
   const cat = document.createElement('div');
   cat.id = 'animeCat'; cat.className = 'anime-el'; cat.setAttribute('aria-hidden', 'true');
   cat.innerHTML = '<img alt="">';

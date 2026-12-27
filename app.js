@@ -1,5 +1,5 @@
 'use strict';
-const VERSION = '1.67.0';
+const VERSION = '1.68.0';
 
 /* ── 預設分類（跟轉換腳本同一套 ID，匯入時會對上）── */
 const DEFAULT_TREE = {
@@ -2106,23 +2106,23 @@ const ANIME_FLIP = {};
 function animeFlip(img, season, who) {
   img.classList.toggle('anime-flip', (ANIME_FLIP[season] || []).includes(who));
 }
-/* v20：女角大小統一——量測各套素材頭寬/身寬佔比，以冬裝為基準逐套逐位校正
-   （節日版人物在圖內較小，如聖誕有馬需放大約三成；ok 版人物較大需縮小） */
+/* v32：14 位×10 套重新量測頭寬/肩寬佔比，同一基準（頭寬.41/肩寬.47）校正
+   （新五位素材較窄需放大、舊九位寬素材微縮；冬裝不再全為 1.0） */
 const ANIME_SCALE = {
-  spring: { marin:1.03, maomao:1.12, frieren:1.02, bocchi:1.0, nami:0.95, kana:0.99, reze:0.96, miku:0.95, violet:1.01, alya:0.99, hina:1.00, tatsumaki:1.00, rem:0.91, luminous:0.98 },
-  summer: { marin:1.04, maomao:1.03, frieren:1.12, bocchi:0.85, nami:1.15, kana:1.14, reze:1.0, miku:1.06, violet:0.98, alya:1.02, hina:1.00, tatsumaki:1.12, rem:1.00, luminous:0.88 },
-  autumn: { marin:1.06, maomao:1.07, frieren:1.07, bocchi:1.02, nami:1.05, kana:1.02, reze:1.03, miku:0.99, violet:1.05, alya:0.95, hina:0.99, tatsumaki:0.98, rem:1.00, luminous:1.00 },
-  winter: { marin:1.0, maomao:1.0, frieren:1.0, bocchi:1.0, nami:1.0, kana:1.0, reze:1.0, miku:1.0, violet:1.0, alya:1.00, hina:1.00, tatsumaki:1.00, rem:1.00, luminous:1.00 },
-  christmas: { marin:1.18, maomao:1.29, frieren:1.17, bocchi:1.14, nami:1.2, kana:1.32, reze:1.26, miku:1.16, violet:1.07, alya:0.88, hina:0.88, tatsumaki:0.92, rem:0.95, luminous:0.88 },
-  newyear: { marin:0.99, maomao:1.06, frieren:1.06, bocchi:0.95, nami:1.01, kana:1.08, reze:1.01, miku:0.95, violet:1.06, alya:1.12, hina:1.11, tatsumaki:1.05, rem:1.05, luminous:0.92 },
-  halloween: { marin:1.04, maomao:1.11, frieren:1.01, bocchi:0.98, nami:1.11, kana:1.17, reze:1.11, miku:1.08, violet:1.23, alya:0.88, hina:0.88, tatsumaki:1.06, rem:0.89, luminous:0.88 },
-  valentine: { marin:1.09, maomao:1.05, frieren:1.02, bocchi:0.99, nami:1.05, kana:1.04, reze:1.06, miku:1.04, violet:1.01, alya:1.12, hina:1.06, tatsumaki:1.05, rem:1.01, luminous:0.89 },
-  pajama: { marin:1.13, maomao:1.13, frieren:1.09, bocchi:0.95, nami:1.2, kana:1.05, reze:1.11, miku:1.04, violet:1.14, alya:1.05, hina:1.00, tatsumaki:1.02, rem:0.89, luminous:0.91 },
-  ok: { marin:0.86, maomao:0.88, frieren:0.85, bocchi:0.85, nami:0.88, kana:0.88, reze:0.88, miku:0.85, violet:1.01, alya:0.90, hina:0.90, tatsumaki:0.90, rem:0.90, luminous:0.90 },
+  spring: { marin:1.03, maomao:1.10, frieren:0.94, bocchi:1.02, nami:0.82, kana:0.89, reze:0.90, miku:0.82, violet:0.99, alya:1.05, hina:1.24, tatsumaki:0.93, rem:1.01, luminous:1.14 },
+  summer: { marin:0.91, maomao:0.98, frieren:0.90, bocchi:0.86, nami:0.96, kana:0.91, reze:1.00, miku:0.85, violet:1.06, alya:1.06, hina:1.24, tatsumaki:1.04, rem:1.02, luminous:1.01 },
+  autumn: { marin:1.04, maomao:1.13, frieren:1.01, bocchi:1.03, nami:0.94, kana:0.99, reze:1.11, miku:0.86, violet:1.09, alya:1.02, hina:1.24, tatsumaki:0.94, rem:1.02, luminous:1.14 },
+  winter: { marin:1.02, maomao:1.07, frieren:0.90, bocchi:1.07, nami:0.90, kana:0.97, reze:1.04, miku:0.84, violet:1.07, alya:1.06, hina:1.19, tatsumaki:0.95, rem:1.02, luminous:1.16 },
+  christmas: { marin:1.14, maomao:1.28, frieren:1.09, bocchi:1.06, nami:1.04, kana:1.26, reze:1.22, miku:1.01, violet:1.18, alya:0.98, hina:1.23, tatsumaki:0.94, rem:1.02, luminous:1.09 },
+  newyear: { marin:1.05, maomao:1.09, frieren:1.01, bocchi:0.91, nami:0.87, kana:1.08, reze:0.94, miku:0.83, violet:1.09, alya:1.20, hina:1.28, tatsumaki:0.98, rem:1.02, luminous:1.11 },
+  halloween: { marin:1.10, maomao:1.11, frieren:0.96, bocchi:0.97, nami:0.95, kana:1.16, reze:1.10, miku:0.92, violet:1.17, alya:0.94, hina:1.30, tatsumaki:0.97, rem:0.93, luminous:1.02 },
+  valentine: { marin:1.08, maomao:1.14, frieren:0.93, bocchi:1.05, nami:0.94, kana:1.03, reze:1.11, miku:0.86, violet:1.09, alya:1.15, hina:1.28, tatsumaki:0.99, rem:1.04, luminous:1.10 },
+  pajama: { marin:1.11, maomao:1.07, frieren:1.03, bocchi:0.94, nami:0.96, kana:0.98, reze:1.02, miku:0.89, violet:1.11, alya:1.05, hina:1.16, tatsumaki:0.99, rem:0.98, luminous:1.07 },
+  ok: { marin:0.83, maomao:0.83, frieren:0.82, bocchi:0.84, nami:0.82, kana:0.82, reze:0.86, miku:0.82, violet:0.93, alya:1.15, hina:1.21, tatsumaki:0.99, rem:1.01, luminous:1.11 },
 };
 function animeScale(el, season, who, varName) {
   let s = (ANIME_SCALE[season] || {})[who] || 1;
-  if (varName === '--ap-scale') s = Math.min(s, 1.18); /* 彈出封頂，避免泡泡被金額卡蓋住 */
+  if (varName === '--ap-scale') s = Math.min(s, 1.25); /* 彈出封頂，避免泡泡被金額卡蓋住 */
   el.style.setProperty(varName, s);
 }
 const animeOn = () => document.documentElement.dataset.theme === 'anime';

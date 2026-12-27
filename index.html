@@ -1413,6 +1413,10 @@ html[data-theme=anime] .add-top .date-hero .day-sum{font-size:11.5px;white-space
 html[data-theme=anime] .dh-badge{right:8px}
 html[data-theme=anime] #animeGirl .ag-bubble,
 html[data-theme=anime] #v-add:has(.day-page.cur .day-inline .list) #animeGirl .ag-bubble{right:calc(100% - 104px)}
+/* v32：Yen 說右上女角有的大有的小、圖再往左靠——整體左移約24px
+   （right:-14px→10px，泡泡相對位置不變同步左移），大小校正表見 app.js ANIME_SCALE v32 */
+html[data-theme=anime] #animeGirl,
+html[data-theme=anime] #v-add:has(.day-page.cur .day-inline .list) #animeGirl{right:10px}
 </style>
 <link rel="stylesheet" href="fonts/iansui.css">
 </head>

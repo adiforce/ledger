@@ -1,5 +1,5 @@
 'use strict';
-const VERSION = '1.64.0';
+const VERSION = '1.66.0';
 
 /* ── 預設分類（跟轉換腳本同一套 ID，匯入時會對上）── */
 const DEFAULT_TREE = {
@@ -55,7 +55,7 @@ const HD = {
   gear: { k: ['M12.3 8.9Q15.2 9.2 15.1 12.1Q14.9 15.1 12 15.1Q9 14.9 8.9 12.1Q9 9 12.4 8.9', 'M12.2 6Q18.1 6.1 18 12Q17.8 18.1 11.9 18Q5.9 17.8 6 12.1Q6.2 6.1 12.6 6', 'M12 2.6L12.1 5.6', 'M12 18.4L11.9 21.4', 'M2.6 12.1L5.6 12', 'M18.4 12L21.4 11.9', 'M5.3 5.3L7.4 7.4', 'M16.6 16.6L18.7 18.7', 'M18.7 5.3L16.6 7.4', 'M7.4 16.6L5.3 18.7'] },
   pen: { k: ['M4.2 19.8L5 15.8L15.6 5.2Q17.2 3.8 18.6 5.3Q20.2 6.8 18.8 8.4L8.2 19L4.2 19.8', 'M14.2 6.8L17.2 9.8', 'M5.1 15.9L8.1 18.9'] },
   cal: { k: ['M4.1 6.4Q12 5.9 19.9 6.3Q20.3 13 19.8 20Q12 20.4 4.3 19.9Q3.8 13 4.1 6.4', 'M4.2 10.2Q12 9.8 19.8 10.1', 'M8.2 3.8L8.3 7.6', 'M15.8 3.7L15.7 7.6', 'M8 13.6L8.8 14', 'M12 13.5L12.8 13.9', 'M16 13.6L16.7 14', 'M8 16.8L8.8 17.2', 'M12 16.7L12.8 17.1'] },
-  ok: { k: ['M12.6 3.3Q20.6 3.4 20.8 12Q20.5 20.7 12 20.8Q3.3 20.6 3.2 12.2Q3.5 3.8 11.2 3.3', 'M7.8 12.4L10.9 15.6L16.6 8.6'] },
+  ok: { k: ['M12.6 3.3Q20.6 3.4 20.8 12Q20.5 20.7 12 20.8Q3.3 20.6 3.2 12.2Q3.5 3.8 11.2 3.3', 'M7.8 12.4L10.9 15.6L16.6 8.6'], alya:0.90, hina:0.90, tatsumaki:0.90, rem:0.90, luminous:0.90 },
   bin: { k: ['M3.8 6.6Q12 6.1 20.2 6.7', 'M9.2 6.4L9.6 3.9Q12 3.4 14.5 3.9L14.8 6.4', 'M5.8 6.8L6.9 20.1Q12 20.6 17.1 20L18.2 6.8', 'M10 10.2L10.3 16.6', 'M14 10.1L13.8 16.7'] },
   rep: { k: ['M4.5 11.5Q4.6 6.6 9.6 6.6L18.6 6.7', 'M15.6 3.6L18.7 6.7L15.7 9.6', 'M19.5 12.5Q19.4 17.4 14.4 17.4L5.4 17.3', 'M8.4 20.4L5.3 17.3L8.3 14.4'] },
   move: { k: ['M4.2 5.2Q4.1 12.6 11.6 12.9L19.6 13', 'M16.4 9.8L19.7 13L16.5 16.2'] },
@@ -2061,6 +2061,11 @@ const ANIME_GIRLS = {
   reze:   { name: '蕾潔',   greet: '今天也要記好喔～' },
   miku:   { name: '初音',   greet: '記帳也要有節奏♪' },
   violet: { name: '紫羅蘭', greet: '您的帳目，我來記錄。' },
+  alya:   { name: '艾莉',   greet: '好好記帳，別偷懶。' },
+  hina:   { name: '蝶野雛', greet: '今天也要記好喔！' },
+  tatsumaki:{ name: '龍捲', greet: '哼，帳給我記清楚。' },
+  rem:    { name: '雷姆',   greet: '雷姆陪您記帳。' },
+  luminous:{ name: '魯米娜絲', greet: '帳目，不許出錯。' },
 };
 const ANIME_SEASON_LINE = { spring: '春天也要記帳喔', summer: '夏天也要記帳喔', autumn: '秋天也要記帳喔', winter: '冬天也要記帳喔',
   christmas: '聖誕快樂！', newyear: '新年快樂！', halloween: '不給糖就搗蛋', valentine: '巧克力記帳了嗎', pajama: '該睡了，明天再記' };
@@ -2104,16 +2109,16 @@ function animeFlip(img, season, who) {
 /* v20：女角大小統一——量測各套素材頭寬/身寬佔比，以冬裝為基準逐套逐位校正
    （節日版人物在圖內較小，如聖誕有馬需放大約三成；ok 版人物較大需縮小） */
 const ANIME_SCALE = {
-  spring: { marin:1.03, maomao:1.12, frieren:1.02, bocchi:1.0, nami:0.95, kana:0.99, reze:0.96, miku:0.95, violet:1.01 },
-  summer: { marin:1.04, maomao:1.03, frieren:1.12, bocchi:0.85, nami:1.15, kana:1.14, reze:1.0, miku:1.06, violet:0.98 },
-  autumn: { marin:1.06, maomao:1.07, frieren:1.07, bocchi:1.02, nami:1.05, kana:1.02, reze:1.03, miku:0.99, violet:1.05 },
-  winter: { marin:1.0, maomao:1.0, frieren:1.0, bocchi:1.0, nami:1.0, kana:1.0, reze:1.0, miku:1.0, violet:1.0 },
-  christmas: { marin:1.18, maomao:1.29, frieren:1.17, bocchi:1.14, nami:1.2, kana:1.32, reze:1.26, miku:1.16, violet:1.07 },
-  newyear: { marin:0.99, maomao:1.06, frieren:1.06, bocchi:0.95, nami:1.01, kana:1.08, reze:1.01, miku:0.95, violet:1.06 },
-  halloween: { marin:1.04, maomao:1.11, frieren:1.01, bocchi:0.98, nami:1.11, kana:1.17, reze:1.11, miku:1.08, violet:1.23 },
-  valentine: { marin:1.09, maomao:1.05, frieren:1.02, bocchi:0.99, nami:1.05, kana:1.04, reze:1.06, miku:1.04, violet:1.01 },
-  pajama: { marin:1.13, maomao:1.13, frieren:1.09, bocchi:0.95, nami:1.2, kana:1.05, reze:1.11, miku:1.04, violet:1.14 },
-  ok: { marin:0.86, maomao:0.88, frieren:0.85, bocchi:0.85, nami:0.88, kana:0.88, reze:0.88, miku:0.85, violet:1.01 },
+  spring: { marin:1.03, maomao:1.12, frieren:1.02, bocchi:1.0, nami:0.95, kana:0.99, reze:0.96, miku:0.95, violet:1.01, alya:0.99, hina:1.00, tatsumaki:1.00, rem:0.91, luminous:0.98 },
+  summer: { marin:1.04, maomao:1.03, frieren:1.12, bocchi:0.85, nami:1.15, kana:1.14, reze:1.0, miku:1.06, violet:0.98, alya:1.02, hina:1.00, tatsumaki:1.12, rem:1.00, luminous:0.88 },
+  autumn: { marin:1.06, maomao:1.07, frieren:1.07, bocchi:1.02, nami:1.05, kana:1.02, reze:1.03, miku:0.99, violet:1.05, alya:0.95, hina:0.99, tatsumaki:0.98, rem:1.00, luminous:1.00 },
+  winter: { marin:1.0, maomao:1.0, frieren:1.0, bocchi:1.0, nami:1.0, kana:1.0, reze:1.0, miku:1.0, violet:1.0, alya:1.00, hina:1.00, tatsumaki:1.00, rem:1.00, luminous:1.00 },
+  christmas: { marin:1.18, maomao:1.29, frieren:1.17, bocchi:1.14, nami:1.2, kana:1.32, reze:1.26, miku:1.16, violet:1.07, alya:0.88, hina:0.88, tatsumaki:0.92, rem:0.95, luminous:0.88 },
+  newyear: { marin:0.99, maomao:1.06, frieren:1.06, bocchi:0.95, nami:1.01, kana:1.08, reze:1.01, miku:0.95, violet:1.06, alya:1.12, hina:1.11, tatsumaki:1.05, rem:1.05, luminous:0.92 },
+  halloween: { marin:1.04, maomao:1.11, frieren:1.01, bocchi:0.98, nami:1.11, kana:1.17, reze:1.11, miku:1.08, violet:1.23, alya:0.88, hina:0.88, tatsumaki:1.06, rem:0.89, luminous:0.88 },
+  valentine: { marin:1.09, maomao:1.05, frieren:1.02, bocchi:0.99, nami:1.05, kana:1.04, reze:1.06, miku:1.04, violet:1.01, alya:1.12, hina:1.06, tatsumaki:1.05, rem:1.01, luminous:0.89 },
+  pajama: { marin:1.13, maomao:1.13, frieren:1.09, bocchi:0.95, nami:1.2, kana:1.05, reze:1.11, miku:1.04, violet:1.14, alya:1.05, hina:1.00, tatsumaki:1.02, rem:0.89, luminous:0.91 },
+  ok: { marin:0.86, maomao:0.88, frieren:0.85, bocchi:0.85, nami:0.88, kana:0.88, reze:0.88, miku:0.85, violet:1.01, alya:0.90, hina:0.90, tatsumaki:0.90, rem:0.90, luminous:0.90 },
 };
 function animeScale(el, season, who, varName) {
   let s = (ANIME_SCALE[season] || {})[who] || 1;
@@ -2218,6 +2223,11 @@ const ANIME_OK_LINE = {
   reze: ['記好了～', 'OK！辛苦了～', '存檔完成～'],
   miku: ['記好了♪', 'OK！節奏完美♪', '存檔完成♪'],
   violet: ['已為您記錄。', '存檔完成。', '帳目無誤。'],
+  alya: ['記好了。', 'OK，及格。', '存檔完成。'],
+  hina: ['記好了！', 'OK！太好了！', '存檔完成！'],
+  tatsumaki: ['哼，記好了。', 'OK，別亂花。', '存檔完成。'],
+  rem: ['記好了。', 'OK，交給雷姆。', '存檔完成。'],
+  luminous: ['記好了。', 'OK，無誤。', '存檔完成。'],
 };
 let animeOkLast = '';
 async function animeSavePop() {

@@ -1192,6 +1192,12 @@ html[data-theme=anime] .anime-page-girl[data-girl=kana] img{width:118%;margin:-3
 html[data-theme=anime] .anime-page-girl[data-girl=reze] img{width:118%;margin:-3% 0 0 -9%}
 /* v16：紫羅蘭第九位，圓框裁切（九套逐張模擬，臉完整） */
 html[data-theme=anime] .anime-page-girl[data-girl=violet] img{width:120%;margin:-2% 0 0 -10%}
+/* v30：新五位圓框裁切 */
+html[data-theme=anime] .anime-page-girl[data-girl=alya] img{width:118%;margin:-3% 0 0 -9%}
+html[data-theme=anime] .anime-page-girl[data-girl=hina] img{width:114%;margin:-4% 0 0 -7%}
+html[data-theme=anime] .anime-page-girl[data-girl=tatsumaki] img{width:116%;margin:-3% 0 0 -8%}
+html[data-theme=anime] .anime-page-girl[data-girl=rem] img{width:118%;margin:-3% 0 0 -9%}
+html[data-theme=anime] .anime-page-girl[data-girl=luminous] img{width:118%;margin:-3% 0 0 -9%}
 /* v14b：FAB + 改 SVG 置中（文字字形偏左下）；背景擴滿 viewport 含 safe-area、頂色與 theme-color 一致 */
 html[data-theme=anime]{background:#5fc3ee}
 html[data-theme=anime] body{min-height:100dvh;background:
@@ -1386,6 +1392,16 @@ html[data-theme=anime] .add-bottom .keypad{z-index:4}
 html[data-theme=anime] .add-bottom .day-nav-row,
 html[data-theme=anime] #v-add:has(.day-page.cur .day-inline .list) .add-bottom .day-nav-row{z-index:6}
 html[data-theme=anime] .dn.mid{z-index:6}
+/* v29：Yen 真機說金額「0」一邊大一邊小——iansui 數字筆畫不均。
+   金額數字（含 NT$）改系統均勻數字字體＋tabular-nums，大小/位置/顏色不變，
+   收入橘色照舊同步；只動動漫主題金額區 */
+html[data-theme=anime] .add-top .amt-row .amount{
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,
+    "Helvetica Neue",Arial,sans-serif;
+  font-variant-numeric:tabular-nums lining-nums;
+  font-feature-settings:"tnum" 1,"lnum" 1;
+  letter-spacing:-.5px}
+html[data-theme=anime] .amount::before{font-family:inherit}
 </style>
 <link rel="stylesheet" href="fonts/iansui.css">
 </head>

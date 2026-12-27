@@ -1417,6 +1417,18 @@ html[data-theme=anime] #v-add:has(.day-page.cur .day-inline .list) #animeGirl .a
    （right:-14px→10px，泡泡相對位置不變同步左移），大小校正表見 app.js ANIME_SCALE v32 */
 html[data-theme=anime] #animeGirl,
 html[data-theme=anime] #v-add:has(.day-page.cur .day-inline .list) #animeGirl{right:10px}
+/* v33：Yen 說金額「0」還是大小不同——v29 系統字體選擇器有生效（iansui.css 只有
+   @font-face、沒覆蓋），但 SF semibold 的 0 左右豎筆偏粗、letter-spacing -.5px 也擠。
+   改 ui-rounded 圓體（iOS SF Rounded，筆畫最均勻）＋字重 500＋字距 0，
+   NT$ 與 placeholder 0 明確同字體；只動動漫主題金額區 */
+html[data-theme=anime] .add-top .amt-row .amount,
+html[data-theme=anime] .amount .ph{
+  font-family:ui-rounded,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,
+    "Helvetica Neue",Arial,sans-serif;
+  font-weight:500;letter-spacing:0;
+  font-variant-numeric:tabular-nums lining-nums;
+  font-feature-settings:"tnum" 1,"lnum" 1}
+html[data-theme=anime] .amount::before{font-family:ui-rounded,system-ui,-apple-system,sans-serif;font-weight:500;letter-spacing:0}
 </style>
 <link rel="stylesheet" href="fonts/iansui.css">
 </head>

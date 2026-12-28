@@ -1593,6 +1593,10 @@ html[data-theme=anime] #animeBig.on .ab-bubble{opacity:1;transform:translateX(-5
   html[data-theme=anime] #animeBig.on .ab-fx{animation:none;opacity:.9;transform:translate(-50%,-50%)}
   html[data-theme=anime] #animeBig.on .ab-star{animation:none;opacity:.95}
 }
+/* v49：右上女角統一頭高——頭頂對齊基準線、臉中心對齊（JS 依量測表給 --ag-top/--ag-right） */
+html[data-theme=anime] #animeGirl,
+html[data-theme=anime] #v-add:has(.day-page.cur .day-inline .list) #animeGirl{
+  top:calc(4px + var(--ag-top,0px));right:var(--ag-right,10px)}
 </style>
 <link rel="stylesheet" href="fonts/iansui.css">
 </head>

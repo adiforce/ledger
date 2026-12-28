@@ -1,5 +1,5 @@
 'use strict';
-const VERSION = '1.71.0';
+const VERSION = '1.72.0';
 
 /* ── 預設分類（跟轉換腳本同一套 ID，匯入時會對上）── */
 const DEFAULT_TREE = {
@@ -458,14 +458,14 @@ function dayData(date) {
 const daySumHTML = (dd) => (dd.items.length
   ? `<span>${dd.md} 已記 <b>${dd.real.length}</b> 筆・支出 <b>${money(dd.exp)}</b>${dd.inc ? `・收入 <b>${money(dd.inc)}</b>` : ''}${dd.sch ? `・預定 ${dd.sch}` : ''}</span>`
   : `<span>${dd.md} 還沒有紀錄</span>`);
-const dayListHTML = (items) => (items.length
+const dayListHTML = (items, date) => (items.length
   ? `<div class="list">${items.map((t) => rowHTML(t).replace('class="rw"', `class="rw${t.id === S.fresh ? ' fresh' : ''}"`)
     .replace('class="row"', `class="row${t.id === S.editing ? ' editing' : ''}"`)).join('')}</div>`
-  : '<div class="di-empty">這天還沒有紀錄</div>');
+  : `<div class="di-empty"><span class="di-empty-t" data-zh="這天還沒有紀錄" data-ja="${date === today() ? '今日の記録はまだないよ' : 'この日の記録はないよ'}"></span></div>`);
 function sidePageHTML(date) {
   const h = heroInfo(date), dd = dayData(date);
   return `<div class="date-hero ${h.cls}"><span class="dh-pick"><span class="dh-date">${h.label}</span></span><span class="dh-badge">${h.badge}</span>
-    <span class="day-sum">${daySumHTML(dd)}</span></div><div class="day-wrap"><span class="dh-art">${SART[seasonOf(date)].card}</span><div class="day-inline">${dayListHTML(dd.items)}</div></div>`;
+    <span class="day-sum">${daySumHTML(dd)}</span></div><div class="day-wrap"><span class="dh-art">${SART[seasonOf(date)].card}</span><div class="day-inline">${dayListHTML(dd.items, date)}</div></div>`;
 }
 function renderDate() {
   $('#date').value = S.date;
@@ -741,7 +741,7 @@ function renderDay() {
   $('#daySum').innerHTML = daySumHTML(dd);
   $('#daySum').disabled = false;
   animeAmtToday(dd);
-  $('#dayInline').innerHTML = dayListHTML(items);
+  $('#dayInline').innerHTML = dayListHTML(items, S.date);
   if (S.fresh) { const f = $('#dayInline .rw.fresh'); if (f) f.scrollIntoView({ block: 'nearest' }); }
   $('#pagePrev').innerHTML = sidePageHTML(addDays(S.date, -1));
   $('#pageNext').innerHTML = sidePageHTML(addDays(S.date, 1));
@@ -2204,6 +2204,75 @@ function animeOnTheme(t) {
   if (note) note.placeholder = t === 'anime' ? '點這裡寫備註' : '✎ 點這裡寫備註（可換行）';
   if (t === 'anime') animeRefresh();
 }
+/* v39：數字鍵季節特效——春櫻花瓣、夏綠葉、秋楓葉、冬雪花，
+   從按鍵中心噴出散開旋轉淡出（約0.7秒）；季節依正在看的月份（與服裝同規則，
+   節日/睡衣時用當季）。只在動漫主題、只數字與小數點鍵；不擋操作、連按不卡 */
+const KP_FX = (() => {
+  const petal = (c) => `<svg viewBox="0 0 24 24"><path d="M12 4.4 9.7 1.8C6.1 4.7 4.7 8.7 6.1 13.1c1.2 3.8 3.4 6.6 5.9 8.2 2.5-1.6 4.7-4.4 5.9-8.2 1.4-4.4 0-8.4-3.6-11.3Z" fill="${c}"/><path d="M12 7v12" stroke="rgba(255,255,255,.65)" stroke-width="1.1" stroke-linecap="round"/></svg>`;
+  const leaf = (c) => `<svg viewBox="0 0 24 24"><path d="M20.5 3.5C11.5 4 5.8 8.6 4.8 17.2L4.2 20l2.8-.6C15.6 18.4 20 12.7 20.5 3.5Z" fill="${c}"/><path d="M5.5 18.5C8.5 13 13 8.5 18.5 5.5" stroke="rgba(255,255,255,.7)" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>`;
+  const maple = (c) => `<svg viewBox="0 0 20 20"><path d="M10 1L11.6 5.6L14.6 4L13.8 8.4L18.6 7.4L16.4 11L19 12.6L13.4 14L14 16.4L10.4 14.8L9.6 14.8L6 16.4L6.6 14L1 12.6L3.6 11L1.4 7.4L6.2 8.4L5.4 4L8.4 5.6Z" fill="${c}"/><path d="M10 14.8L10.3 19.6" stroke="${c}" stroke-width="1.3" stroke-linecap="round"/></svg>`;
+  const flake = (c) => {
+    let g = '';
+    for (let i = 0; i < 6; i++) g += `<path transform="rotate(${i * 60} 12 12)" d="M12 12V2.6M12 6.4 9.4 3.9M12 6.4l2.6-2.5"/>`;
+    return `<svg viewBox="0 0 24 24"><g stroke="${c}" stroke-width="1.9" stroke-linecap="round" fill="none">${g}</g></svg>`;
+  };
+  return {
+    spring: { make: petal, colors: ['#f28bb4', '#f7a8c4', '#ec739f'] },
+    summer: { make: leaf, colors: ['#5cb874', '#3f9e5c', '#84cc90'] },
+    autumn: { make: maple, colors: ['#ea9448', '#e06f38', '#cf4f36'] },
+    winter: { make: flake, colors: ['#5fb0dd', '#8ecfeb', '#3f97cc'] },
+  };
+})();
+let kpFxLayer = null;
+function kpSeasonFx(btn) {
+  if (!animeOn()) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const fx = KP_FX[seasonOf(S.date)] || KP_FX.winter;
+  if (!kpFxLayer) {
+    kpFxLayer = document.createElement('div');
+    kpFxLayer.className = 'kp-fx'; kpFxLayer.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(kpFxLayer);
+  }
+  while (kpFxLayer.childElementCount > 120) kpFxLayer.firstElementChild.remove();
+  const r = btn.getBoundingClientRect();
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const base = Math.random() * Math.PI * 2;
+  for (let i = 0; i < 12; i++) {
+    const p = document.createElement('span');
+    p.className = 'kp-p';
+    p.innerHTML = fx.make(fx.colors[i % fx.colors.length]);
+    const size = 16 + Math.random() * 12;
+    p.style.width = p.style.height = size + 'px';
+    p.style.left = (cx - size / 2) + 'px';
+    p.style.top = (cy - size / 2) + 'px';
+    kpFxLayer.appendChild(p);
+    /* 以按鈕中心為原點，12 片角度均勻分佈 360° 放射狀噴開（小幅抖動），無上下偏向 */
+    const ang = base + i * Math.PI / 6 + (Math.random() - .5) * .22;
+    const dist = 52 + Math.random() * 44;
+    const dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist;
+    const rot = (Math.random() - .5) * 420;
+    const anim = p.animate([
+      { transform: 'translate(0,0) rotate(0deg) scale(.55)', opacity: 1 },
+      { transform: `translate(${dx * .72}px,${dy * .72}px) rotate(${rot * .7}deg) scale(1)`, opacity: 1, offset: .55 },
+      { transform: `translate(${dx}px,${dy}px) rotate(${rot}deg) scale(.9)`, opacity: 0 },
+    ], { duration: 640 + Math.random() * 200, easing: 'cubic-bezier(.17,.67,.35,1)' });
+    anim.onfinish = () => p.remove();
+  }
+}
+(() => {
+  const kp = $('#keypad'); if (!kp) return;
+  let lastAt = 0, lastBtn = null;
+  const fire = (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (!/^[0-9.]$/.test(b.textContent.trim())) return;
+    const now = performance.now();
+    if (e.type === 'click' && b === lastBtn && now - lastAt < 350) return;   /* pointerdown 已噴，click 不重複；連按 pointerdown 每次都噴 */
+    if (e.type === 'pointerdown') { lastAt = now; lastBtn = b; }
+    kpSeasonFx(b);
+  };
+  kp.addEventListener('pointerdown', fire);
+  kp.addEventListener('click', fire);
+})();
 async function animeCatPop(subId) {
   if (!animeOn()) return;
   const c = S.catById.get(subId); if (!c) return;
@@ -2303,7 +2372,7 @@ function applyTheme(t) {
   if (lm && dm) {
     lm.media = t === 'auto' ? '(prefers-color-scheme: light)' : 'all';
     dm.media = t === 'auto' ? '(prefers-color-scheme: dark)' : 'not all';
-    if (t === 'dark') { lm.content = '#111716'; } else if (t === 'anime') { lm.content = '#5fc3ee'; } else { lm.content = '#eaf1ee'; }
+    if (t === 'dark') { lm.content = '#111716'; } else if (t === 'anime') { lm.content = '#b9e2f2'; } else { lm.content = '#eaf1ee'; }
   }
   document.querySelectorAll('#themeSeg button').forEach((b) => b.classList.toggle('on', b.dataset.t === t));
   animeOnTheme(t);

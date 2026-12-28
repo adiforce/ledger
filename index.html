@@ -1443,6 +1443,107 @@ html[data-theme=anime] #animeGirl[data-girl=luminous][data-season=winter] .ag-bu
 #animeShuffle svg{width:100%;height:100%;display:block;fill:none;stroke:var(--accent);
   stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #animeShuffle:active{transform:scale(.92);background:#e3f0f2}
+/* v39：數字鍵季節特效粒子層（春櫻/夏葉/秋楓/冬雪，JS 噴出） */
+.kp-fx{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden}
+.kp-p{position:absolute;pointer-events:none;will-change:transform,opacity;
+  filter:drop-shadow(0 1px 2px rgba(90,140,160,.35))}
+.kp-p svg{width:100%;height:100%;display:block}
+/* v39：全部顏色調淡（人物/毛毛角色圖不動）——背景、邊框、按鈕、分類、鍵盤、文字
+   整體降飽和變淺；文字與金額維持可讀，收入橘/支出青綠仍可分辨，5 號鍵橘保留調淡 */
+html[data-theme=anime]{--bg:#eef7f8;--line:#c3e2e0;--text:#2a4f4a;--sub:#6f968c;
+  --accent:#3d9c8d;--accent-soft:#e4f4f0;--ribbon:#f2996b;--ribbon-soft:#fdeee2;
+  --danger:#d97a5f;--income:#5da873;--key-op:#e9f5f1;--bar-dim:#c2e4dc;--rule:#e3efec;
+  background:#b9e2f2}
+html[data-theme=anime][data-season=spring]{--bg:#f2f7f6}
+html[data-theme=anime][data-season=summer]{--bg:#eaf6f7}
+html[data-theme=anime][data-season=autumn]{--bg:#f4f6f0}
+html[data-theme=anime][data-season=winter]{--bg:#edf4f9}
+html[data-theme=anime] body{color:#2a4f4a;background:
+  radial-gradient(ellipse 340px 110px at 12% 7%,rgba(255,255,255,.8),transparent 70%),
+  radial-gradient(ellipse 300px 100px at 88% 12%,rgba(255,255,255,.65),transparent 70%),
+  radial-gradient(ellipse 380px 130px at 50% 104%,rgba(255,255,255,.85),transparent 70%),
+  radial-gradient(ellipse 260px 90px at 96% 62%,rgba(255,255,255,.5),transparent 70%),
+  linear-gradient(180deg,#b9e2f2 0%,#d3f0f4 26%,#e2f6ec 58%,#eefaf1 100%) fixed}
+html[data-theme=anime] .season-deco{opacity:.55;filter:saturate(.6) brightness(1.08)}
+html[data-theme=anime] .card,html[data-theme=anime] .sum-card,html[data-theme=anime] .hero,
+html[data-theme=anime] .group,html[data-theme=anime] .cs,html[data-theme=anime] .date-hero,
+html[data-theme=anime] .amt-row,html[data-theme=anime] .keypad,html[data-theme=anime] textarea.note-box{
+  border-color:#a9dcd2;box-shadow:0 8px 22px rgba(90,160,150,.10),inset 0 1px 0 #fff}
+html[data-theme=anime] .day-inline .list{border-color:#a9dcd2}
+html[data-theme=anime] .tile{border-color:#c4e8e0;box-shadow:0 5px 14px rgba(90,160,150,.08);color:#2a4f4a}
+html[data-theme=anime] .tile.on,html[data-theme=anime] .st.on,
+html[data-theme=anime] .add-bottom .keypad .ok,
+html[data-theme=anime] .dn.mid:not(:disabled){
+  background:linear-gradient(160deg,#63c3b2,#3d9c8d);border-color:#3d9c8d;
+  box-shadow:0 4px 14px rgba(61,156,141,.22)}
+html[data-theme=anime] .amt-row .type-toggle span.on{background:#3d9c8d;
+  box-shadow:0 2px 8px rgba(61,156,141,.25)}
+html[data-theme=anime] .fab-main{background:radial-gradient(circle at 32% 28%,#a8e8d8,#63c3b2 55%,#3d9c8d);
+  box-shadow:0 8px 20px rgba(61,156,141,.30)}
+html[data-theme=anime] .dh-date,html[data-theme=anime] .amt-row .pill,
+html[data-theme=anime] .anime-cat-label b,html[data-theme=anime] .st,
+html[data-theme=anime] .day-inline .row .n,html[data-theme=anime] textarea.note-box{color:#2a4f4a}
+html[data-theme=anime] .date-hero::before{border-color:#c4e8e0;background-color:#eef7f3}
+html[data-theme=anime] .amt-row .pill{border-color:#c4e8e0}
+html[data-theme=anime] .amt-row::before{border-color:rgba(99,195,178,.16)}
+html[data-theme=anime] .amt-row::after{background-image:radial-gradient(rgba(99,195,178,.25) 1.6px,transparent 1.7px)}
+html[data-theme=anime] .amount .ph{color:#c8e2e0}
+html[data-theme=anime] .dn{border-color:rgba(169,220,210,.8);color:#4a7a70}
+html[data-theme=anime] .add-bottom .keypad button{border-color:#d8eeea;color:#2a4f4a;
+  box-shadow:0 2px 6px rgba(90,160,150,.05)}
+html[data-theme=anime] .add-bottom .keypad button:first-child{border-color:#d8eeea;color:#2a4f4a}
+html[data-theme=anime] .add-bottom .keypad button:active{background:#e9f6f2;border-color:#a9dcd2}
+html[data-theme=anime] .keypad .op{color:#2a4f4a}
+html[data-theme=anime] .add-bottom .keypad button:nth-child(6){
+  background:linear-gradient(160deg,#ffc491,#f7a56e);border-color:#f0a06a;
+  box-shadow:0 3px 10px rgba(240,160,106,.22)}
+html[data-theme=anime] .add-bottom .keypad button:nth-child(6):active{
+  background:linear-gradient(160deg,#f9b57e,#f1945c);border-color:#e8935a}
+html[data-theme=anime] .add-bottom .keypad button:nth-child(4){
+  background:linear-gradient(160deg,#f49a8a,#ec7a66);border-color:#e88a76;
+  box-shadow:0 3px 10px rgba(236,122,102,.20)}
+html[data-theme=anime] .add-bottom .keypad button:nth-child(4):active{
+  background:linear-gradient(160deg,#f08a76,#e56a55);border-color:#dd7a64}
+html[data-theme=anime] .amt-row .type-toggle span.on.inc,
+html[data-theme=anime] #v-add:has(.type-toggle span.on.inc) .add-bottom .keypad .ok{
+  background:linear-gradient(160deg,#ffc491,#f7a56e);border-color:#f0a06a;
+  box-shadow:0 2px 8px rgba(240,160,106,.25)}
+html[data-theme=anime] .add-top .amt-row .amount.income{color:#e08a4e}
+html[data-theme=anime] .amount.income .ph{color:#f3d3b8}
+html[data-theme=anime] .ic{border-color:#d3ece6}
+html[data-theme=anime] .st{border-color:#d3ece6}
+html[data-theme=anime] .cs-h{background:linear-gradient(90deg,#eef7f3,#f8fcfa)}
+html[data-theme=anime] .drawer{background:linear-gradient(180deg,#dcf0f6,#eef8f1)}
+html[data-theme=anime] #animeGirl .ag-bubble,html[data-theme=anime] #animePop .ap-bubble{
+  border-color:#a9dcd2;color:#2a4f4a;box-shadow:0 6px 16px rgba(90,150,160,.14)}
+html[data-theme=anime] #animePop .ap-star{color:#7fc9ba}
+html[data-theme=anime] #animePop .ap-star.s2{color:#63c3b2}
+html[data-theme=anime] #animePop .ap-star.s4{color:#a8e0d2}
+html[data-theme=anime] .anime-page-girl{box-shadow:0 0 0 2.5px #a9dcd2,0 6px 14px rgba(90,150,160,.16);
+  background:linear-gradient(160deg,#cdeaf6 0%,#ddf5ea 100%)}
+html[data-theme=anime] .ai{filter:saturate(.62) brightness(1.07)}
+html[data-theme=anime] .tile.on .ai,html[data-theme=anime] .chip.on .ai,
+html[data-theme=anime] .st.on .ai{filter:brightness(0) invert(1)}
+html[data-theme=anime] .bars{filter:saturate(.6) brightness(1.08)}
+html[data-theme=anime] #animeShuffle{box-shadow:0 3px 10px rgba(90,160,150,.16)}
+#animeShuffle:active{background:#eef6f4}
+html[data-theme=anime] .budget-line,html[data-theme=anime] .anime-cat-label button,
+html[data-theme=anime] .tile.more{color:#4a7a70}
+html[data-theme=anime] .amt-today b{color:#2a4f4a}
+/* v41：Yen 說項目中文字再調小、細字體就好——只動分類磚標籤（14px/500→12px/300） */
+html[data-theme=anime] .tile .n{font-size:12px;font-weight:300}
+/* v43：Yen 說分類標籤字往下一點點——只下移2px，不動版面 */
+html[data-theme=anime] .tile .n{transform:translateY(2px)}
+/* v44：Yen 說空狀態改日文、毛玻璃拿掉，只在字下方一團白底散開就好。
+   其他主題維持中文；動漫主題卡片全透明無毛玻璃無虛線框，
+   白底只剩文字下方 radial 柔光向外淡出 */
+.di-empty-t::before{content:attr(data-zh)}
+html[data-theme=anime] .di-empty{background:transparent;border-color:transparent;
+  -webkit-backdrop-filter:none;backdrop-filter:none;text-shadow:none}
+html[data-theme=anime] .di-empty-t{padding:26px 58px;border-radius:50%;
+  background:radial-gradient(ellipse at center,rgba(255,255,255,.96) 0%,
+    rgba(255,255,255,.72) 50%,rgba(255,255,255,0) 75%)}
+html[data-theme=anime] .di-empty-t::before{content:attr(data-ja)}
 </style>
 <link rel="stylesheet" href="fonts/iansui.css">
 </head>

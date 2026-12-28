@@ -1544,6 +1544,52 @@ html[data-theme=anime] .di-empty-t{padding:26px 58px;border-radius:50%;
   background:radial-gradient(ellipse at center,rgba(255,255,255,.96) 0%,
     rgba(255,255,255,.72) 50%,rgba(255,255,255,0) 75%)}
 html[data-theme=anime] .di-empty-t::before{content:attr(data-ja)}
+/* v45：點右上女角跳出整個螢幕＋日文打招呼——背景輕微變暗模糊、focus 速度線星星，
+   半身立繪放大置中貼底（下緣切邊藏畫面外）、泡泡在上方；點任意處或2.5秒退回 */
+html[data-theme=anime] #animeGirl img{pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#animeBig{display:none}
+html[data-theme=anime] #animeBig{position:fixed;inset:0;z-index:70;display:flex;
+  align-items:flex-end;justify-content:center;overflow:hidden;cursor:pointer;
+  background:rgba(38,84,92,.34);-webkit-backdrop-filter:blur(3px) saturate(1.05);
+  backdrop-filter:blur(3px) saturate(1.05);
+  opacity:0;pointer-events:none;transition:opacity .22s ease}
+html[data-theme=anime] #animeBig.on{opacity:1;pointer-events:auto}
+html[data-theme=anime] #animeBig img{position:relative;z-index:1;display:block;width:auto;
+  height:min(calc(66dvh * var(--ab-scale,1)),78dvh);max-width:96vw;object-fit:contain;object-position:50% 100%;
+  filter:drop-shadow(0 10px 24px rgba(20,70,80,.35));
+  transform:translateY(56px) scale(.92);transform-origin:50% 100%;
+  transition:transform .38s cubic-bezier(.2,1.25,.35,1)}
+html[data-theme=anime] #animeBig.on img{transform:none}
+html[data-theme=anime] #animeBig .ab-fx{position:absolute;z-index:0;left:50%;top:46%;
+  width:150vmax;height:150vmax;transform:translate(-50%,-50%) scale(.6) rotate(-6deg);opacity:0;
+  pointer-events:none;
+  background:
+    repeating-conic-gradient(from 4deg at 50% 50%,rgba(99,195,178,.34) 0deg 2.4deg,transparent 2.4deg 10deg),
+    repeating-conic-gradient(from -3deg at 50% 50%,rgba(255,255,255,.7) 0deg 1.4deg,transparent 1.4deg 14deg);
+  -webkit-mask-image:radial-gradient(circle,transparent 12%,#000 26%,#000 52%,transparent 70%);
+  mask-image:radial-gradient(circle,transparent 12%,#000 26%,#000 52%,transparent 70%)}
+html[data-theme=anime] #animeBig.on .ab-fx{animation:apFx .55s cubic-bezier(.2,.9,.3,1.2) both}
+html[data-theme=anime] #animeBig .ab-star{position:absolute;z-index:2;color:#a8e0d2;
+  pointer-events:none;text-shadow:0 0 8px #fff,0 2px 6px rgba(61,156,141,.4);opacity:0}
+html[data-theme=anime] #animeBig.on .ab-star{animation:apStar .6s ease-out both}
+html[data-theme=anime] #animeBig .ab-star.s1{left:9%;top:16%;font-size:34px;animation-delay:.03s}
+html[data-theme=anime] #animeBig .ab-star.s2{left:16%;top:38%;font-size:20px;color:#63c3b2;animation-delay:.1s}
+html[data-theme=anime] #animeBig .ab-star.s3{right:10%;top:13%;font-size:26px;animation-delay:.06s}
+html[data-theme=anime] #animeBig .ab-star.s4{right:15%;top:44%;font-size:18px;animation-delay:.14s}
+html[data-theme=anime] #animeBig .ab-bubble{position:absolute;z-index:3;left:50%;
+  top:calc(env(safe-area-inset-top) + 7dvh);transform:translateX(-50%) rotate(-2deg) scale(.7);
+  width:max-content;max-width:84vw;background:#fff;color:#2a4f4a;border:2px solid #a9dcd2;
+  border-radius:20px;padding:13px 20px;font-size:20px;font-weight:600;line-height:1.45;
+  text-align:center;box-shadow:0 10px 26px rgba(38,84,92,.28);opacity:0;
+  transition:opacity .2s ease .08s,transform .34s cubic-bezier(.2,1.4,.35,1) .08s}
+html[data-theme=anime] #animeBig.on .ab-bubble{opacity:1;transform:translateX(-50%) rotate(-2deg) scale(1)}
+@media (prefers-reduced-motion:reduce){
+  html[data-theme=anime] #animeBig,html[data-theme=anime] #animeBig img,
+  html[data-theme=anime] #animeBig .ab-bubble{transition:opacity .1s}
+  html[data-theme=anime] #animeBig img{transform:none}
+  html[data-theme=anime] #animeBig.on .ab-fx{animation:none;opacity:.9;transform:translate(-50%,-50%)}
+  html[data-theme=anime] #animeBig.on .ab-star{animation:none;opacity:.95}
+}
 </style>
 <link rel="stylesheet" href="fonts/iansui.css">
 </head>

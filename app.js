@@ -1,5 +1,5 @@
 'use strict';
-const VERSION = '1.72.0';
+const VERSION = '1.73.0';
 
 /* ── 預設分類（跟轉換腳本同一套 ID，匯入時會對上）── */
 const DEFAULT_TREE = {
@@ -2135,12 +2135,72 @@ function animePickGirl() {
   return g;
 }
 animeGirl = animePickGirl();
+/* v45：點右上女角跳出全螢幕前景＋日文打招呼（14 位各 3 句，依個性隨機） */
+const ANIME_BIG_LINE = {
+  marin: ['やっほー！今日は何買ったの？', 'こんにちは〜！家計簿つけよっ♪', 'ねえねえ、今日もかわいく記録しよ！'],
+  maomao: ['こんにちは。帳簿、正確に。', 'あら、来たの。記録をどうぞ。', '毒味なら任せて。帳簿もね。'],
+  frieren: ['こんにちは。ゆっくり記録しよう。', 'やあ。今日はどんな一日だった？', 'ふふ、また会えたね。'],
+  bocchi: ['あ、あの…こんにちは…！', 'き、今日もよろしくです…', 'ぼ、ぼっちでも記録はできる…！'],
+  nami: ['こんにちは！お金の管理は任せて！', 'やっほー！今日の出費チェックするよ！', 'ふふ、節約も大事だよ？'],
+  kana: ['ふん、来たのね。こんにちは。', 'あんた、ちゃんと記録してる？', 'まあ、今日も付き合ってあげる。'],
+  reze: ['こんにちは〜♪今日はどうしたの？', 'ねえ、一緒に記録しよ？', 'ふふ、会えてうれしいな。'],
+  miku: ['こんにちは♪リズムよく記録しよ！', 'やっほー！今日も歌うように家計簿♪', 'ねえねえ、今日の記録は？'],
+  violet: ['こんにちは。ご用件をお聞かせください。', '本日も記録をお手伝いいたします。', 'お会いできて光栄です。'],
+  alya: ['こんにちは。サボってないでしょうね？', 'あら、来たの。記録しなさい。', 'ふん、今日も見てるから。'],
+  hina: ['こんにちは！今日もがんばろうね！', 'やっほー！記録の時間だよ！', 'えへへ、会えてうれしい！'],
+  tatsumaki: ['ふん、こんにちは。早く記録しなさい。', 'あんた、無駄遣いしてないでしょうね？', 'まあ、付き合ってあげるわ。'],
+  rem: ['こんにちは。レムがお手伝いします。', 'お帰りなさいませ。記録いたしましょう。', '今日もよろしくお願いします。'],
+  luminous: ['こんにちは。記録に誤りは許しません。', 'あら、来たのね。始めましょう。', '今日の帳簿、確認するわよ。'],
+};
+let animeBigTimer = 0, animeBigLastLine = '';
+function animeBigHide() {
+  const big = $('#animeBig'); if (!big) return;
+  clearTimeout(animeBigTimer);
+  big.classList.remove('on');
+}
+function animeBigShow() {
+  if (!animeOn()) return;
+  animeEnsureDom();
+  const src = $('#animeGirl img').src;
+  if (!src) return;
+  const big = $('#animeBig');
+  const img = big.querySelector('img');
+  img.src = src; animeFlip(img, animeSeason, animeGirl);
+  animeScale(big, animeSeason, animeGirl, '--ab-scale');
+  const lines = ANIME_BIG_LINE[animeGirl] || ['こんにちは！'];
+  let line = lines[Math.floor(Math.random() * lines.length)];
+  if (line === animeBigLastLine && lines.length > 1) line = lines[(lines.indexOf(line) + 1) % lines.length];
+  animeBigLastLine = line;
+  big.querySelector('.ab-bubble').textContent = line;
+  big.classList.remove('on'); void big.offsetWidth; big.classList.add('on');
+  clearTimeout(animeBigTimer);
+  animeBigTimer = setTimeout(animeBigHide, 2500);
+}
 function animeEnsureDom() {
   if ($('#animeGirl')) return;
   const girl = document.createElement('div');
   girl.id = 'animeGirl'; girl.className = 'anime-el'; girl.setAttribute('aria-hidden', 'true');
   girl.innerHTML = '<img alt=""><div class="ag-bubble"></div>';
   $('#v-add').appendChild(girl);
+  /* v45：點右上女角跳出全螢幕打招呼。女角在明細區下層（視覺不壓日期卡），
+     改以座標判斷：點落在女角圖範圍、且在日期卡右側、且不是紀錄列/按鈕/輸入框才觸發；
+     滑動換日（位移>10px）不誤觸，換人小按鈕是 button 不觸發 */
+  let girlDown = null;
+  $('#v-add').addEventListener('pointerdown', (e) => { girlDown = [e.clientX, e.clientY]; });
+  $('#v-add').addEventListener('click', (e) => {
+    if (!animeOn()) return;
+    if (girlDown && Math.hypot(e.clientX - girlDown[0], e.clientY - girlDown[1]) > 10) return;
+    if (e.target.closest('button,input,select,textarea,label,.row,#animeShuffle')) return;
+    const r = girl.querySelector('img').getBoundingClientRect();
+    if (e.clientX < Math.max(r.left, innerWidth * 0.56) || e.clientX > r.right ||
+        e.clientY < r.top || e.clientY > r.bottom) return;
+    animeBigShow();
+  });
+  const big = document.createElement('div');
+  big.id = 'animeBig'; big.className = 'anime-el'; big.setAttribute('aria-hidden', 'true');
+  big.innerHTML = '<div class="ab-fx"></div><span class="ab-star s1">✦</span><span class="ab-star s2">✦</span><span class="ab-star s3">✦</span><span class="ab-star s4">✦</span><div class="ab-bubble"></div><img alt="">';
+  big.addEventListener('click', animeBigHide);
+  document.body.appendChild(big);
   /* v38：隨機換右上女角小按鈕（14 位隨機、不與目前重複，服裝規則不變） */
   const shuf = document.createElement('button');
   shuf.id = 'animeShuffle'; shuf.className = 'anime-el'; shuf.type = 'button';

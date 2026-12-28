@@ -1,5 +1,5 @@
 'use strict';
-const VERSION = '1.73.1';
+const VERSION = '1.74.0';
 
 /* ── 預設分類（跟轉換腳本同一套 ID，匯入時會對上）── */
 const DEFAULT_TREE = {
@@ -2066,6 +2066,8 @@ const ANIME_GIRLS = {
   tatsumaki:{ name: '龍捲', greet: '哼，帳給我記清楚。' },
   rem:    { name: '雷姆',   greet: '雷姆陪您記帳。' },
   luminous:{ name: '魯米娜絲', greet: '帳目，不許出錯。' },
+  fern:   { name: '費倫',   greet: '帳要記好喔。' },
+  roxy:   { name: '洛琪希', greet: '老師陪你記帳。' },
 };
 const ANIME_SEASON_LINE = { spring: '春天也要記帳喔', summer: '夏天也要記帳喔', autumn: '秋天也要記帳喔', winter: '冬天也要記帳喔',
   christmas: '聖誕快樂！', newyear: '新年快樂！', halloween: '不給糖就搗蛋', valentine: '巧克力記帳了嗎', pajama: '該睡了，明天再記' };
@@ -2109,16 +2111,16 @@ function animeFlip(img, season, who) {
 /* v32：14 位×10 套重新量測頭寬/肩寬佔比，同一基準（頭寬.41/肩寬.47）校正
    （新五位素材較窄需放大、舊九位寬素材微縮；冬裝不再全為 1.0） */
 const ANIME_SCALE = {
-  spring: { marin:1.03, maomao:1.10, frieren:0.94, bocchi:1.02, nami:0.82, kana:0.89, reze:0.90, miku:0.82, violet:0.99, alya:1.05, hina:1.24, tatsumaki:0.93, rem:1.01, luminous:1.14 },
-  summer: { marin:0.91, maomao:0.98, frieren:0.90, bocchi:0.86, nami:0.96, kana:0.91, reze:1.00, miku:0.85, violet:1.06, alya:1.06, hina:1.24, tatsumaki:1.04, rem:1.02, luminous:1.01 },
-  autumn: { marin:1.04, maomao:1.13, frieren:1.01, bocchi:1.03, nami:0.94, kana:0.99, reze:1.11, miku:0.86, violet:1.09, alya:1.02, hina:1.24, tatsumaki:0.94, rem:1.02, luminous:1.14 },
-  winter: { marin:1.02, maomao:1.07, frieren:0.90, bocchi:1.07, nami:0.90, kana:0.97, reze:1.04, miku:0.84, violet:1.07, alya:1.06, hina:1.19, tatsumaki:0.95, rem:1.02, luminous:1.20 },
-  christmas: { marin:1.14, maomao:1.28, frieren:1.09, bocchi:1.06, nami:1.04, kana:1.26, reze:1.22, miku:1.01, violet:1.18, alya:0.98, hina:1.23, tatsumaki:0.94, rem:1.02, luminous:1.09 },
-  newyear: { marin:1.05, maomao:1.09, frieren:1.01, bocchi:0.91, nami:0.87, kana:1.08, reze:0.94, miku:0.83, violet:1.09, alya:1.20, hina:1.28, tatsumaki:0.98, rem:1.02, luminous:1.11 },
-  halloween: { marin:1.10, maomao:1.11, frieren:0.96, bocchi:0.97, nami:0.95, kana:1.16, reze:1.10, miku:0.92, violet:1.17, alya:0.94, hina:1.30, tatsumaki:0.97, rem:0.93, luminous:1.02 },
-  valentine: { marin:1.08, maomao:1.14, frieren:0.93, bocchi:1.05, nami:0.94, kana:1.03, reze:1.11, miku:0.86, violet:1.09, alya:1.15, hina:1.28, tatsumaki:0.99, rem:1.04, luminous:1.10 },
-  pajama: { marin:1.11, maomao:1.07, frieren:1.03, bocchi:0.94, nami:0.96, kana:0.98, reze:1.02, miku:0.89, violet:1.11, alya:1.05, hina:1.16, tatsumaki:0.99, rem:0.98, luminous:1.07 },
-  ok: { marin:0.83, maomao:0.83, frieren:0.82, bocchi:0.84, nami:0.82, kana:0.82, reze:0.86, miku:0.82, violet:0.93, alya:1.15, hina:1.21, tatsumaki:0.99, rem:1.01, luminous:1.11 },
+  spring: { marin:1.03, maomao:1.10, frieren:0.94, bocchi:1.02, nami:0.82, kana:0.89, reze:0.90, miku:0.82, violet:0.99, alya:1.05, hina:1.24, tatsumaki:0.93, rem:1.01, luminous:1.14, fern:1.01, roxy:0.97 },
+  summer: { marin:0.91, maomao:0.98, frieren:0.90, bocchi:0.86, nami:0.96, kana:0.91, reze:1.00, miku:0.85, violet:1.06, alya:1.06, hina:1.24, tatsumaki:1.04, rem:1.02, luminous:1.01, fern:1.06, roxy:0.97 },
+  autumn: { marin:1.04, maomao:1.13, frieren:1.01, bocchi:1.03, nami:0.94, kana:0.99, reze:1.11, miku:0.86, violet:1.09, alya:1.02, hina:1.24, tatsumaki:0.94, rem:1.02, luminous:1.14, fern:1.00, roxy:0.98 },
+  winter: { marin:1.02, maomao:1.07, frieren:0.90, bocchi:1.07, nami:0.90, kana:0.97, reze:1.04, miku:0.84, violet:1.07, alya:1.06, hina:1.19, tatsumaki:0.95, rem:1.02, luminous:1.20, fern:1.04, roxy:0.98 },
+  christmas: { marin:1.14, maomao:1.28, frieren:1.09, bocchi:1.06, nami:1.04, kana:1.26, reze:1.22, miku:1.01, violet:1.18, alya:0.98, hina:1.23, tatsumaki:0.94, rem:1.02, luminous:1.09, fern:1.01, roxy:0.93 },
+  newyear: { marin:1.05, maomao:1.09, frieren:1.01, bocchi:0.91, nami:0.87, kana:1.08, reze:0.94, miku:0.83, violet:1.09, alya:1.20, hina:1.28, tatsumaki:0.98, rem:1.02, luminous:1.11, fern:1.01, roxy:1.11 },
+  halloween: { marin:1.10, maomao:1.11, frieren:0.96, bocchi:0.97, nami:0.95, kana:1.16, reze:1.10, miku:0.92, violet:1.17, alya:0.94, hina:1.30, tatsumaki:0.97, rem:0.93, luminous:1.02, fern:0.99, roxy:0.99 },
+  valentine: { marin:1.08, maomao:1.14, frieren:0.93, bocchi:1.05, nami:0.94, kana:1.03, reze:1.11, miku:0.86, violet:1.09, alya:1.15, hina:1.28, tatsumaki:0.99, rem:1.04, luminous:1.10, fern:1.06, roxy:1.13 },
+  pajama: { marin:1.11, maomao:1.07, frieren:1.03, bocchi:0.94, nami:0.96, kana:0.98, reze:1.02, miku:0.89, violet:1.11, alya:1.05, hina:1.16, tatsumaki:0.99, rem:0.98, luminous:1.07, fern:0.93, roxy:0.94 },
+  ok: { marin:0.83, maomao:0.83, frieren:0.82, bocchi:0.84, nami:0.82, kana:0.82, reze:0.86, miku:0.82, violet:0.93, alya:1.15, hina:1.21, tatsumaki:0.99, rem:1.01, luminous:1.11, fern:0.92, roxy:0.98 },
 };
 function animeScale(el, season, who, varName) {
   let s = (ANIME_SCALE[season] || {})[who] || 1;
@@ -2135,7 +2137,7 @@ function animePickGirl() {
   return g;
 }
 animeGirl = animePickGirl();
-/* v45：點右上女角跳出全螢幕前景＋日文打招呼（14 位各 3 句，依個性隨機） */
+/* v45：點右上女角跳出全螢幕前景＋日文打招呼（16 位各 3 句，依個性隨機） */
 const ANIME_BIG_LINE = {
   marin: ['やっほー！今日は何買ったの？', 'こんにちは〜！家計簿つけよっ♪', 'ねえねえ、今日もかわいく記録しよ！'],
   maomao: ['こんにちは。帳簿、正確に。', 'あら、来たの。記録をどうぞ。', '毒味なら任せて。帳簿もね。'],
@@ -2151,6 +2153,8 @@ const ANIME_BIG_LINE = {
   tatsumaki: ['ふん、こんにちは。早く記録しなさい。', 'あんた、無駄遣いしてないでしょうね？', 'まあ、付き合ってあげるわ。'],
   rem: ['こんにちは。レムがお手伝いします。', 'お帰りなさいませ。記録いたしましょう。', '今日もよろしくお願いします。'],
   luminous: ['こんにちは。記録に誤りは許しません。', 'あら、来たのね。始めましょう。', '今日の帳簿、確認するわよ。'],
+  fern: ['こんにちは。今日の記録、確認しますね。', 'フェルンです。無駄遣い、してませんか？', 'こんにちは。帳簿、ちゃんとつけましょう。'],
+  roxy: ['こんにちは。ロキシーです。記録のお手伝いをしますね。', 'やあ、今日はどんな一日でしたか？', 'こんにちは。困ったら先生に聞いてくださいね。'],
 };
 let animeBigTimer = 0, animeBigLastLine = '';
 function animeBigHide() {
@@ -2201,7 +2205,7 @@ function animeEnsureDom() {
   big.innerHTML = '<div class="ab-fx"></div><span class="ab-star s1">✦</span><span class="ab-star s2">✦</span><span class="ab-star s3">✦</span><span class="ab-star s4">✦</span><div class="ab-bubble"></div><img alt="">';
   big.addEventListener('click', animeBigHide);
   document.body.appendChild(big);
-  /* v38：隨機換右上女角小按鈕（14 位隨機、不與目前重複，服裝規則不變） */
+  /* v38：隨機換右上女角小按鈕（16 位隨機、不與目前重複，服裝規則不變） */
   const shuf = document.createElement('button');
   shuf.id = 'animeShuffle'; shuf.className = 'anime-el'; shuf.type = 'button';
   shuf.setAttribute('aria-label', '隨機換一位女角'); shuf.title = '隨機換一位';
@@ -2371,6 +2375,8 @@ const ANIME_OK_LINE = {
   tatsumaki: ['哼，記好了。', 'OK，別亂花。', '存檔完成。'],
   rem: ['記好了。', 'OK，交給雷姆。', '存檔完成。'],
   luminous: ['記好了。', 'OK，無誤。', '存檔完成。'],
+  fern: ['記好了。', 'OK，確認無誤。', '存檔完成。'],
+  roxy: ['記好了喔。', 'OK，很棒喔。', '存檔完成。'],
 };
 let animeOkLast = '';
 async function animeSavePop() {

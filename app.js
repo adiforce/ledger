@@ -1,5 +1,5 @@
 'use strict';
-const VERSION = '1.74.2';
+const VERSION = '1.75.0';
 
 /* ── 預設分類（跟轉換腳本同一套 ID，匯入時會對上）── */
 const DEFAULT_TREE = {
@@ -211,7 +211,7 @@ const SDECO_POS = [['right', -4, 3], ['left', -5, 33], ['right', -5, 50], ['left
 let curSeason = '';
 function applySeason(date) {
   const s = seasonOf(date);
-  animeSetSeason(animeOutfit(date));
+  animeSetSeason(animeOutfit());
   if (s === curSeason) return;
   curSeason = s;
   document.documentElement.dataset.season = s;
@@ -2069,20 +2069,25 @@ const ANIME_GIRLS = {
   fern:   { name: '費倫',   greet: '帳要記好喔。' },
   roxy:   { name: '洛琪希', greet: '老師陪你記帳。' },
 };
-const ANIME_SEASON_LINE = { spring: '春天也要記帳喔', summer: '夏天也要記帳喔', autumn: '秋天也要記帳喔', winter: '冬天也要記帳喔',
+const ANIME_SEASON_LINE = { spring: '春天也要記帳喔', summer: '早上好，今天也記帳喔', afternoon: '下午好，記帳時間♪', evening: '晚上好，今天花了什麼？', autumn: '秋天也要記帳喔', winter: '冬天也要記帳喔',
   christmas: '聖誕快樂！', newyear: '新年快樂！', halloween: '不給糖就搗蛋', valentine: '巧克力記帳了嗎', pajama: '該睡了，明天再記' };
-/* 服裝優先序：節日(看的日期，整天) > 睡衣(22:00-07:00 現在時間) > 四季 */
-function animeOutfit(date) {
-  const md = date.slice(5, 10);
-  if (md === '12-24' || md === '12-25') return 'christmas';
-  if (md === '01-01') return 'newyear';
-  if (md === '10-31') return 'halloween';
-  if (md === '02-14') return 'valentine';
-  const h = new Date().getHours();
-  if (h >= 22 || h < 7) return 'pajama';
-  return seasonOf(date);
+/* v1.75 時段服裝（跟現在時間走、不跟看的月份；四季素材保留備援不再顯示）：
+   早上07-12夏裝／下午12-18新裝／晚上18-22新裝／深夜22-07睡衣；
+   節日當天早上與晚上穿節日裝，下午與深夜回日常時段裝 */
+function animeOutfit(now) {
+  const d = now instanceof Date ? now : new Date();
+  const h = d.getHours();
+  const slot = h >= 7 && h < 12 ? 'summer' : h >= 12 && h < 18 ? 'afternoon' : h >= 18 && h < 22 ? 'evening' : 'pajama';
+  if (slot === 'summer' || slot === 'evening') {
+    const md = pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    if (md === '12-24' || md === '12-25') return 'christmas';
+    if (md === '01-01') return 'newyear';
+    if (md === '10-31') return 'halloween';
+    if (md === '02-14') return 'valentine';
+  }
+  return slot;
 }
-setInterval(() => { if (typeof S !== 'undefined' && S.date) animeSetSeason(animeOutfit(S.date)); }, 60000);
+setInterval(() => { if (typeof S !== 'undefined' && S.date) animeSetSeason(animeOutfit()); }, 60000);
 /* 分類 → 女角＋台詞（以小類名為主、大類名為輔，未對映隨機） */
 const ANIME_CAT = {
   '正餐': ['marin', '吃飽才有力氣！'], '飲料咖啡': ['reze', '咖啡又一杯？記好喔～'],
@@ -2121,6 +2126,8 @@ const ANIME_SCALE = {
   halloween: { marin:1.164, maomao:1.060, frieren:1.172, bocchi:1.180, nami:1.106, kana:1.212, reze:1.180, miku:1.066, violet:1.580, alya:1.157, hina:1.566, tatsumaki:1.246, rem:0.983, luminous:1.212, fern:1.066, roxy:1.079 },
   valentine: { marin:0.912, maomao:0.907, frieren:0.972, bocchi:1.092, nami:0.885, kana:0.941, reze:0.951, miku:0.894, violet:1.237, alya:1.005, hina:1.180, tatsumaki:1.142, rem:1.060, luminous:1.172, fern:0.907, roxy:1.041 },
   pajama: { marin:1.053, maomao:1.134, frieren:1.180, bocchi:1.246, nami:1.149, kana:1.066, reze:1.134, miku:1.029, violet:1.372, alya:1.134, hina:1.164, tatsumaki:1.196, rem:1.000, luminous:1.246, fern:0.956, roxy:1.066 },
+  afternoon: { marin:1.007, maomao:1.006, frieren:1.006, bocchi:1.006, nami:1.005, kana:1.007, reze:1.005, miku:1.006, violet:1.007, fern:1.007, roxy:1.006, alya:1.006, hina:1.006, tatsumaki:1.006, rem:1.006, luminous:1.006 },
+  evening: { marin:1.006, maomao:1.006, frieren:1.006, bocchi:1.006, nami:1.006, kana:1.007, reze:1.006, miku:1.006, violet:1.006, fern:1.005, roxy:1.006, alya:1.005, hina:1.007, tatsumaki:1.006, rem:1.005, luminous:1.006 },
   ok: { marin:0.643, maomao:0.808, frieren:0.694, bocchi:0.839, nami:0.675, kana:0.708, reze:0.867, miku:0.793, violet:0.819, alya:1.047, hina:1.212, tatsumaki:1.079, rem:0.922, luminous:1.134, fern:0.917, roxy:1.282 },
 };
 const ANIME_TOP = {
@@ -2133,6 +2140,8 @@ const ANIME_TOP = {
   halloween: { marin:-0.3, maomao:-0.7, frieren:1.1, bocchi:-9.9, nami:0.4, kana:-8.3, reze:3.0, miku:-4.7, violet:-10.6, alya:-10.9, hina:-10.6, tatsumaki:-10.5, rem:-10.0, luminous:-10.5, fern:-10.4, roxy:-10.4 },
   valentine: { marin:2.9, maomao:2.9, frieren:-0.4, bocchi:-10.9, nami:2.6, kana:1.7, reze:2.8, miku:-2.2, violet:-10.5, alya:-10.4, hina:-0.3, tatsumaki:-10.5, rem:-4.6, luminous:-10.5, fern:2.5, roxy:-10.4 },
   pajama: { marin:2.7, maomao:1.2, frieren:-2.7, bocchi:-9.7, nami:-10.5, kana:2.7, reze:2.2, miku:-1.9, violet:-10.0, alya:-10.5, hina:3.1, tatsumaki:-10.5, rem:-1.7, luminous:-10.5, fern:3.2, roxy:-10.4 },
+  afternoon: { marin:4.0, maomao:4.0, frieren:-0.4, bocchi:-0.5, nami:4.0, kana:0.3, reze:-0.6, miku:-0.4, violet:-0.6, fern:-0.5, roxy:-0.6, alya:-0.6, hina:-0.3, tatsumaki:-0.5, rem:-0.6, luminous:-0.7 },
+  evening: { marin:-0.6, maomao:-0.5, frieren:-0.4, bocchi:-0.5, nami:4.0, kana:-0.5, reze:-0.6, miku:-0.7, violet:-0.6, fern:-0.6, roxy:-0.4, alya:-0.7, hina:-0.5, tatsumaki:-0.5, rem:-0.4, luminous:-0.3 },
   ok: { marin:3.2, maomao:3.0, frieren:3.2, bocchi:3.0, nami:3.5, kana:3.4, reze:2.6, miku:0.4, violet:-1.7, alya:-10.4, hina:-0.4, tatsumaki:-7.9, rem:-0.1, luminous:-10.5, fern:3.3, roxy:-10.5 },
 };
 const ANIME_RIGHT = {
@@ -2145,6 +2154,8 @@ const ANIME_RIGHT = {
   halloween: { marin:-5.7, maomao:5.9, frieren:-31.2, bocchi:-4.9, nami:-12.0, kana:-32.9, reze:-20.7, miku:-11.3, violet:-11.9, alya:-17.0, hina:-0.5, tatsumaki:8.5, rem:8.8, luminous:5.1, fern:8.7, roxy:10.8 },
   valentine: { marin:20.4, maomao:16.8, frieren:-4.2, bocchi:6.0, nami:12.2, kana:10.4, reze:22.8, miku:6.4, violet:-12.9, alya:17.4, hina:24.4, tatsumaki:12.6, rem:18.0, luminous:20.3, fern:17.9, roxy:21.9 },
   pajama: { marin:21.6, maomao:18.8, frieren:-14.0, bocchi:-13.3, nami:5.8, kana:15.2, reze:18.8, miku:-8.4, violet:-7.6, alya:-9.8, hina:26.1, tatsumaki:11.4, rem:13.5, luminous:-17.4, fern:-22.9, roxy:12.2 },
+  afternoon: { marin:-44.5, maomao:-5.7, frieren:-29.7, bocchi:-39.6, nami:-47.9, kana:-52.2, reze:-81.2, miku:-180.9, violet:-10.4, fern:-40.2, roxy:-50.5, alya:-59.3, hina:-92.0, tatsumaki:-59.3, rem:-49.2, luminous:-104.9 },
+  evening: { marin:-66.8, maomao:-17.8, frieren:6.9, bocchi:-91.1, nami:-43.6, kana:-6.0, reze:15.4, miku:-108.0, violet:4.7, fern:-76.7, roxy:-3.2, alya:-69.8, hina:-50.2, tatsumaki:-50.6, rem:3.1, luminous:-104.5 },
   ok: { marin:-0.6, maomao:-18.1, frieren:-21.5, bocchi:-34.9, nami:-9.5, kana:6.5, reze:2.2, miku:-40.5, violet:-10.7, alya:-13.2, hina:25.8, tatsumaki:19.2, rem:7.4, luminous:4.0, fern:-14.4, roxy:-22.3 },
 };
 function animeScale(el, season, who, varName) {
@@ -2291,6 +2302,7 @@ function animeSetSeason(s) {
   if (s === animeSeason) return;
   animeSeason = s;
   animeRefresh();
+  animePageGirl('#sumCard'); animePageGirl('#statHero');
 }
 function animeOnTheme(t) {
   const note = $('#note');
@@ -2378,11 +2390,11 @@ async function animeCatPop(subId) {
     line = who === 'cat' ? '喵～' : ANIME_GIRLS[who].greet;
   }
   animeEnsureDom();
-  const assets = await animeLoad(animeSeason || seasonOf(S.date));
+  const assets = await animeLoad(animeSeason || animeOutfit());
   if (!assets || !animeOn()) return;
   const pop = $('#animePop');
-  pop.querySelector('img').src = assets[who]; animeFlip(pop.querySelector('img'), animeSeason || seasonOf(S.date), who);
-  animeScale(pop, animeSeason || seasonOf(S.date), who, '--ap-scale');
+  pop.querySelector('img').src = assets[who]; animeFlip(pop.querySelector('img'), animeSeason || animeOutfit(), who);
+  animeScale(pop, animeSeason || animeOutfit(), who, '--ap-scale');
   pop.querySelector('.ap-bubble').textContent = line;
   pop.classList.remove('on'); void pop.offsetWidth; pop.classList.add('on');
   clearTimeout(animePopTimer);
@@ -2431,7 +2443,7 @@ async function animeSavePop() {
 async function animePageGirl(sel, period) {
   if (!animeOn()) return;
   const host = $(sel); if (!host) return;
-  const season = animeSeason || seasonOf((period && period.length === 7 ? period : today().slice(0, 7)) + '-15');
+  const season = animeSeason || animeOutfit();
   const assets = await animeLoad(season);
   if (!assets || !animeOn() || !document.contains(host)) return;
   let el = host.querySelector('.anime-page-girl');
@@ -2441,7 +2453,7 @@ async function animePageGirl(sel, period) {
     el.innerHTML = '<img alt="">';
     host.appendChild(el);
   }
-  el.dataset.girl = animeGirl;
+  el.dataset.girl = animeGirl; el.dataset.season = season;
   el.querySelector('img').src = assets[animeGirl]; animeFlip(el.querySelector('img'), season, animeGirl);
 }
 function animeEmptyCat() {

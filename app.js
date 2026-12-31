@@ -1,5 +1,5 @@
 'use strict';
-const VERSION = '1.76.0';
+const VERSION = '1.76.1';
 
 /* ── 預設分類（跟轉換腳本同一套 ID，匯入時會對上）── */
 const DEFAULT_TREE = {
@@ -2507,14 +2507,15 @@ async function animeSavePop() {
   if (who === animeOkLast && keys.length > 1) who = keys[(keys.indexOf(who) + 1) % keys.length];
   animeOkLast = who;
   const lines = ANIME_OK_LINE[who] || ['記好了！'];
-  const pop = $('#animePop');
-  pop.querySelector('img').src = assets[who];
-  pop.querySelector('img').classList.remove('anime-flip');
-  animeScale(pop, 'ok', who, '--ap-scale');
-  pop.querySelector('.ap-bubble').textContent = lines[Math.floor(Math.random() * lines.length)];
-  pop.classList.remove('on'); void pop.offsetWidth; pop.classList.add('on');
-  clearTimeout(animePopTimer);
-  animePopTimer = setTimeout(() => pop.classList.remove('on'), 1400);
+  /* 紀錄完成改跟點右上人物放大一樣：全螢幕大圖＋泡泡，點任意處或2.5秒退回（Yen 2026-12-31） */
+  const big = $('#animeBig');
+  const img = big.querySelector('img');
+  img.src = assets[who]; img.classList.remove('anime-flip');
+  animeScale(big, 'ok', who, '--ab-scale');
+  big.querySelector('.ab-bubble').textContent = lines[Math.floor(Math.random() * lines.length)];
+  big.classList.remove('on'); void big.offsetWidth; big.classList.add('on');
+  clearTimeout(animeBigTimer);
+  animeBigTimer = setTimeout(animeBigHide, 2500);
 }
 async function animePageGirl(sel, period) {
   if (!animeOn()) return;

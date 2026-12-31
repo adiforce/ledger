@@ -1,5 +1,5 @@
 'use strict';
-const VERSION = '1.75.0';
+const VERSION = '1.76.0';
 
 /* ── 預設分類（跟轉換腳本同一套 ID，匯入時會對上）── */
 const DEFAULT_TREE = {
@@ -2377,6 +2377,82 @@ function kpSeasonFx(btn) {
   };
   kp.addEventListener('pointerdown', fire);
   kp.addEventListener('click', fire);
+})();
+/* ── 簡單版毛毛伸手（v40）：趴在「回今天」左邊，按鍵盤哪顆手就伸長摸一下。
+   伸出70ms/停留35ms/縮回110ms（Yen 指定加速）；連按直接改伸向新按鈕不排隊，
+   金額輸入不等動畫。只在動漫主題、記一筆頁；錨點照毛毛圖舉起的爪子位置算，
+   每次 draw 都從圖片實際位置取，手不會脫離身體 ── */
+(() => {
+  const cat = $('#pawCat'), kp = $('#keypad');
+  if (!cat || !kp) return;
+  const body = $('#pawArmBody'), stripes = $('#pawArmStripes'),
+        shoulder = $('#pawShoulder'), hand = $('#pawHand');
+  let anim = null, current = null;
+  const anchor = () => { const r = cat.getBoundingClientRect();
+    return { x: r.left + r.width * 0.54, y: r.top + r.height * 0.71 }; };
+  const curve = (a, b, t) => { const mx = (a.x + b.x) / 2, my = Math.min(a.y, b.y) - 12, u = 1 - t;
+    return { x: u*u*a.x + 2*u*t*mx + t*t*b.x, y: u*u*a.y + 2*u*t*my + t*t*b.y }; };
+  function draw(p) {
+    const a = anchor(), N = 36, left = [], right = [], pts = [];
+    for (let i = 0; i <= N; i++) {
+      const t = i / N, c = curve(a, p, t), c2 = curve(a, p, Math.min(1, t + 0.01));
+      const dx = c2.x - c.x, dy = c2.y - c.y, len = Math.hypot(dx, dy) || 1;
+      const nx = -dy / len, ny = dx / len, w = 6.8 - 4.2 * Math.pow(t, 1.15);   /* 從身體到按鈕慢慢變細（Yen 2026-12-31） */   /* 肩膀粗、爪子細（小隻版） */
+      left.push((c.x + nx*w).toFixed(1) + ',' + (c.y + ny*w).toFixed(1));
+      right.unshift((c.x - nx*w).toFixed(1) + ',' + (c.y - ny*w).toFixed(1));
+      pts.push({ c, nx, ny, w });
+    }
+    /* 尾端不用掌（Yen 2026-12-31）：圓頭收尾，沿切線方向補半圓 */
+    const endQ = pts[N], tang = curve(a, p, 1), tang0 = curve(a, p, 0.98);
+    let tdx = tang.x - tang0.x, tdy = tang.y - tang0.y; const tl = Math.hypot(tdx, tdy) || 1; tdx /= tl; tdy /= tl;
+    const cap = [];
+    for (let i = 1; i < 6; i++) { const th = i / 6 * Math.PI;
+      cap.push((p.x + (endQ.nx * Math.cos(th) + tdx * Math.sin(th) * 0.65) * endQ.w).toFixed(1) + ',' +
+               (p.y + (endQ.ny * Math.cos(th) + tdy * Math.sin(th) * 0.65) * endQ.w).toFixed(1)); }
+    body.setAttribute('d', 'M' + left.join(' L') + ' L' + cap.join(' L') + ' L' + right.join(' L') + ' Z');
+    stripes.innerHTML = [0.3, 0.55, 0.8].map((t) => { const q = pts[Math.round(t * N)];
+      return '<line x1="' + (q.c.x + q.nx*q.w*0.82) + '" y1="' + (q.c.y + q.ny*q.w*0.82) +
+             '" x2="' + (q.c.x - q.nx*q.w*0.82) + '" y2="' + (q.c.y - q.ny*q.w*0.82) +
+             '" stroke="rgba(240,150,70,.75)" stroke-width="2.6" stroke-linecap="round"/>'; }).join('');
+    const ang = Math.atan2(p.y - a.y, p.x - a.x) * 180 / Math.PI;
+    shoulder.setAttribute('cx', a.x); shoulder.setAttribute('cy', a.y);
+    shoulder.setAttribute('rx', 8.5); shoulder.setAttribute('ry', 7.5);
+    shoulder.setAttribute('transform', 'rotate(' + ang + ' ' + a.x + ' ' + a.y + ')');
+    hand.setAttribute('opacity', 0);   /* 不用掌，尾端圓頭就好 */
+  }
+  const show = (o) => { body.setAttribute('opacity', o); stripes.setAttribute('opacity', o); shoulder.setAttribute('opacity', o); if (!o) hand.setAttribute('opacity', 0); };
+  function stretch(target) {
+    if (anim) cancelAnimationFrame(anim);
+    let start = current || anchor(), t0 = performance.now(), phase = 'out';
+    cat.style.transform = 'rotate(' + Math.max(-5, Math.min(3, (target.x - anchor().x) / 60)) + 'deg) translateY(1.5px)';
+    show(1);
+    const frame = (now) => {
+      const t = now - t0;
+      if (phase === 'out') {
+        const k = Math.max(0, Math.min(1, t / 70)), e = 1 - Math.pow(1 - k, 3);
+        current = { x: start.x + (target.x - start.x) * e, y: start.y + (target.y - start.y) * e };
+        draw(current);
+        if (k >= 1) { phase = 'hold'; t0 = now; }
+      } else if (phase === 'hold') {
+        draw(current);
+        if (t >= 35) { phase = 'back'; t0 = now; start = current; cat.style.transform = ''; }
+      } else {
+        const k2 = Math.max(0, Math.min(1, t / 110)), e2 = k2 * k2 * (3 - 2 * k2), a = anchor();
+        current = { x: start.x + (a.x - start.x) * e2, y: start.y + (a.y - start.y) * e2 };
+        draw(current);
+        if (k2 >= 1) { show(0); current = null; anim = null; return; }
+      }
+      anim = requestAnimationFrame(frame);
+    };
+    anim = requestAnimationFrame(frame);
+  }
+  kp.addEventListener('pointerdown', (e) => {
+    if (document.documentElement.dataset.theme !== 'anime') return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const b = e.target.closest('button'); if (!b) return;
+    const r = b.getBoundingClientRect();
+    stretch({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+  });
 })();
 async function animeCatPop(subId) {
   if (!animeOn()) return;
